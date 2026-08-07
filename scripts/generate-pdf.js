@@ -7,15 +7,14 @@ if (!fs.existsSync(publicDir)) {
   fs.mkdirSync(publicDir, { recursive: true });
 }
 
-// Use the original resume PDF maintained on the Desktop CV folder.
-const sourcePath = path.join(os.homedir(), 'Desktop', 'CV', '林克檑简历202606.pdf');
 const pdfPath = path.join(publicDir, '林克檑-个人简历.pdf');
+const sourcePath = path.join(os.homedir(), 'Desktop', 'CV', '林克檑简历202606.pdf');
 
-if (!fs.existsSync(sourcePath)) {
-  console.error('Source resume PDF not found:', sourcePath);
-  console.error('Please place 林克檑简历202606.pdf in ~/Desktop/CV/ before building.');
-  process.exit(1);
+if (fs.existsSync(sourcePath)) {
+  fs.copyFileSync(sourcePath, pdfPath);
+  console.log('Resume PDF copied successfully to:', pdfPath);
+} else if (fs.existsSync(pdfPath)) {
+  console.log('Resume PDF already exists in public folder, skipping copy.');
+} else {
+  console.warn('Resume PDF not found. Build will continue without it.');
 }
-
-fs.copyFileSync(sourcePath, pdfPath);
-console.log('Resume PDF copied successfully to:', pdfPath);
