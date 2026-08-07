@@ -113,20 +113,20 @@ const INITIAL_IDEAS: IdeaItem[] = [
 
 const ADMIN_MODE_KEY = 'link_portfolio_admin_active';
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
-  const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [experiments, setExperiments] = useState<ExperimentItem[]>([]);
 
-  const [aboutSummary, setAboutSummary] = useState<AboutSummary>(INITIAL_ABOUT_SUMMARY);
-  const [timelineData, setTimelineData] = useState<TimelineItem[]>(INITIAL_TIMELINE);
-  const [skillGroups, setSkillGroups] = useState<SkillGroup[]>(INITIAL_SKILLS);
+  const [aboutSummary, setAboutSummary] = useState<AboutSummary>({} as AboutSummary);
+  const [timelineData, setTimelineData] = useState<TimelineItem[]>([]);
+  const [skillGroups, setSkillGroups] = useState<SkillGroup[]>([]);
 
-  const [brainNodes, setBrainNodes] = useState<BrainNode[]>(DEFAULT_BRAIN_NODES);
-  const [readingList, setReadingList] = useState<BookItem[]>(INITIAL_READING);
-  const [miniEssays, setMiniEssays] = useState<MiniEssay[]>(INITIAL_ESSAYS);
-  const [futureTags, setFutureTags] = useState<string[]>(INITIAL_FUTURE_TAGS);
-  const [questions, setQuestions] = useState<MindQuestion[]>(DEFAULT_QUESTIONS);
-  const [easterEggs, setEasterEggs] = useState<EasterEggItem[]>(INITIAL_EASTER_EGGS);
-  const [ideas, setIdeas] = useState<IdeaItem[]>(INITIAL_IDEAS);
+  const [brainNodes, setBrainNodes] = useState<BrainNode[]>([]);
+  const [readingList, setReadingList] = useState<BookItem[]>([]);
+  const [miniEssays, setMiniEssays] = useState<MiniEssay[]>([]);
+  const [futureTags, setFutureTags] = useState<string[]>([]);
+  const [questions, setQuestions] = useState<MindQuestion[]>([]);
+  const [easterEggs, setEasterEggs] = useState<EasterEggItem[]>([]);
+  const [ideas, setIdeas] = useState<IdeaItem[]>([]);
 
   const [isAdminMode, setIsAdminModeState] = useState<boolean>(() => {
     return localStorage.getItem(ADMIN_MODE_KEY) === 'true';
