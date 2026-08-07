@@ -337,7 +337,8 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
   };
 
   const { cols, rows, cellSize } = gridState;
-  const isAllEaten = activeFoods.length === 0;
+  const hasData = projects.length > 0 || experiments.length > 0;
+  const isAllEaten = hasData && activeFoods.length === 0;
 
   return (
     <section
