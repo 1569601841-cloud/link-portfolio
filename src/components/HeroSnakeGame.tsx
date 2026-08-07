@@ -392,7 +392,7 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
           {/* Name */}
           <div className="space-y-2 sm:space-y-3">
             <h1 className="text-[clamp(2rem,8vw,7rem)] font-black tracking-tight leading-none uppercase italic flex items-center">
-              <span key={`lin-${magnetKey}`} className={`text-[#8ACE00] inline-block ${magnetKey > 0 ? 'animate-magnet-left' : ''}`}>LIN</span>
+              <span key={`lin-${magnetKey}`} className={`text-[#8ACE00] inline-block relative ${magnetKey > 0 ? 'animate-magnet-left z-10' : ''}`}>LIN</span>
               <span key={`gap-${magnetKey}`} className={`inline-block overflow-hidden align-middle text-transparent select-none ${magnetKey > 0 ? 'animate-magnet-gap' : 'w-[0.35em]'}`}>&nbsp;</span>
               <span key={`kelei-${magnetKey}`} className={`inline-block ${magnetKey > 0 ? 'animate-magnet-right' : ''}`}>
                 <span className="text-[#8ACE00]">K</span>
