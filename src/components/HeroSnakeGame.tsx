@@ -16,6 +16,14 @@ interface FoodItem {
   highlight: string;
 }
 
+interface ForbiddenZone {
+  // For each row index, the maximum blocked column (right edge tapers down)
+  topRow: number;
+  bottomRow: number;
+  // Returns the max blocked column for a given row. Higher rows = wider block.
+  getMaxCol: (row: number) => number;
+}
+
 interface EatPopup {
   id: number;
   gridX: number;
@@ -29,7 +37,7 @@ const generateRandomFoodPositions = (
   projectsList: any[],
   experimentsList: any[],
   easterEggsList: any[] = [],
-  forbiddenZone?: { minGx: number; maxGx: number; minGy: number; maxGy: number } | null
+  forbiddenZone?: ForbiddenZone | null
 ): FoodItem[] => {
   const allItems = [
     ...easterEggsList.map((egg) => ({
@@ -60,11 +68,12 @@ const generateRandomFoodPositions = (
   const minY = 1;
   const maxY = Math.max(minY + 2, rows - 2);
 
-  // Adaptive forbidden zone: blocks text area proportionally to device size.
-  // On desktop (wider col count), text takes less proportional horizontal space.
+  // Trapezoid forbidden zone: text is wider at top, narrower at bottom.
   const isBlockedByUI = (gx: number, gy: number): boolean => {
     if (!forbiddenZone) return false;
-    return gx >= forbiddenZone.minGx && gx <= forbiddenZone.maxGx && gy >= forbiddenZone.minGy && gy <= forbiddenZone.maxGy;
+    if (gy < forbiddenZone.topRow || gy > forbiddenZone.bottomRow) return false;
+    const maxCol = forbiddenZone.getMaxCol(gy);
+    return gx >= 1 && gx <= maxCol;
   };
 
   const placed: { x: number; y: number }[] = [];
@@ -155,7 +164,7 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
   const { projects, experiments, easterEggs, isAdminMode, setIsAdminMode } = usePortfolio();
   const containerRef = useRef<HTMLDivElement>(null);
   const textBlockRef = useRef<HTMLDivElement>(null);
-  const forbiddenZoneRef = useRef<{ minGx: number; maxGx: number; minGy: number; maxGy: number } | null>(null);
+  const forbiddenZoneRef = useRef<ForbiddenZone | null>(null);
   const [emojiModalOpen, setEmojiModalOpen] = useState(false);
   const [gridState, setGridState] = useState({ cols: 28, rows: 18, cellSize: 36 });
   const [snake, setSnake] = useState<{ x: number; y: number }[]>([
@@ -200,16 +209,20 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
       setGridState({ cols, rows, cellSize: exactSquareCellSize });
       gridStateRef.current = { cols, rows, cellSize: exactSquareCellSize };
 
-      // Adaptive forbidden zone: blocks only where text/buttons actually sit.
-      // Desktop (>40 cols): ~50% width, ~55% height from top (like original).
-      // Smaller screens: proportionally more horizontal space blocked.
-      const colRatio = cols > 40 ? 0.50 : cols > 28 ? 0.52 : cols > 20 ? 0.55 : 0.58;
-      const rowRatio = rows > 25 ? 0.55 : rows > 18 ? 0.58 : rows > 14 ? 0.60 : 0.62;
+      // Trapezoid forbidden zone: text is like an inverted pyramid — wide at top (name row),
+      // narrowing through slogan to the compact button row.
+      const topRow = Math.floor(rows * 0.12);
+      const bottomRow = Math.floor(rows * (rows > 25 ? 0.50 : rows > 18 ? 0.53 : 0.56));
+      const topMaxCol = Math.floor(cols * (cols > 40 ? 0.50 : cols > 28 ? 0.52 : 0.56));
+      const bottomMaxCol = Math.floor(cols * (cols > 40 ? 0.30 : cols > 28 ? 0.32 : 0.35));
       forbiddenZoneRef.current = {
-        minGx: 1,
-        maxGx: Math.max(4, Math.floor(cols * colRatio)),
-        minGy: Math.floor(rows * 0.12),
-        maxGy: Math.floor(rows * rowRatio),
+        topRow,
+        bottomRow,
+        getMaxCol: (row: number) => {
+          // Linear interpolation: top rows get wide block, bottom rows get narrow block
+          const progress = Math.max(0, Math.min(1, (row - topRow) / (bottomRow - topRow || 1)));
+          return Math.round(topMaxCol - (topMaxCol - bottomMaxCol) * progress);
+        },
       };
 
       if (!foodsInitializedRef.current) {
