@@ -5,7 +5,7 @@ import { downloadResumePdf } from '../utils/downloadResume';
 import { playClickSound } from '../utils/soundEffects';
 
 export const Footer: React.FC = () => {
-  const { setOpenAdminLogin } = usePortfolio();
+  const { isAdminMode, exportAllSeed, setOpenAdminLogin } = usePortfolio();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -86,6 +86,22 @@ export const Footer: React.FC = () => {
             </button>
             <span>© 2026 LIN KELEI V1.0</span>
           </div>
+          {isAdminMode && (
+            <button
+              onClick={() => {
+                playClickSound();
+                const seed = exportAllSeed();
+                const b = new Blob([seed], { type: 'application/json' });
+                const u = URL.createObjectURL(b);
+                const a = document.createElement('a');
+                a.href = u; a.download = 'seed-backup.json'; a.click();
+              }}
+              className="px-3 py-1.5 bg-[#222] hover:bg-[#333] text-gray-400 hover:text-[#8ACE00] rounded-full text-[10px] flex items-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3 h-3" />
+              <span>导出完整备份</span>
+            </button>
+          )}
         </div>
 
       </div>
