@@ -9,7 +9,7 @@ interface JsonExportModalProps {
 }
 
 export const JsonExportModal: React.FC<JsonExportModalProps> = ({ isOpen, onClose }) => {
-  const { exportAllJson, importJsonData, resetAllData } = usePortfolio();
+  const { exportAllJson, exportAllSeed, importJsonData, resetAllData } = usePortfolio();
   const [activeTab, setActiveTab] = useState<'export' | 'import'>('export');
   const [copiedP, setCopiedP] = useState(false);
   const [copiedE, setCopiedE] = useState(false);
@@ -163,7 +163,21 @@ export const JsonExportModal: React.FC<JsonExportModalProps> = ({ isOpen, onClos
             </div>
 
             {/* Reset option */}
-            <div className="pt-4 border-t border-[#E5E5E0] flex justify-between items-center">
+            <div className="pt-4 border-t border-[#E5E5E0] flex justify-between items-center flex-wrap gap-2">
+              <button
+                onClick={() => {
+                  playClickSound();
+                  const seed = exportAllSeed();
+                  const b = new Blob([seed], { type: 'application/json' });
+                  const u = URL.createObjectURL(b);
+                  const a = document.createElement('a');
+                  a.href = u; a.download = 'seed-backup.json'; a.click();
+                }}
+                className="px-4 py-2 bg-[#8ACE00]/10 hover:bg-[#8ACE00]/20 text-[#111111] font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>导出完整种子备份</span>
+              </button>
               <button
                 onClick={handleReset}
                 className="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5"

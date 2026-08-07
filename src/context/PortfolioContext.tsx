@@ -102,6 +102,7 @@ interface PortfolioContextType {
   resetAllData: () => Promise<void>;
   importJsonData: (projectsJson: string, experimentsJson?: string) => Promise<boolean>;
   exportAllJson: () => { projects: string; experiments: string };
+  exportAllSeed: () => string;
 }
 
 const PortfolioContext = createContext<PortfolioContextType | undefined>(undefined);
@@ -597,6 +598,14 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   };
 
+  const exportAllSeed = () => {
+    return JSON.stringify({
+      projects, experiments, about: aboutSummary, timeline: timelineData,
+      skills: skillGroups, mind: { brainNodes, readingList, miniEssays, futureTags },
+      questions, ideas, easterEggs,
+    }, null, 2);
+  };
+
   return (
     <PortfolioContext.Provider
       value={{
@@ -638,6 +647,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         resetAllData,
         importJsonData,
         exportAllJson,
+        exportAllSeed,
       }}
     >
       {children}
