@@ -13,9 +13,9 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onTagClick }) => {
   const { aboutSummary, timelineData, skillGroups } = usePortfolio();
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
 
-  const [primaryName, secondaryName] = aboutSummary.name.includes(' ')
-    ? aboutSummary.name.split(' ', 2)
-    : [aboutSummary.name, 'Link'];
+  const displayName = aboutSummary.name.includes(' ')
+    ? aboutSummary.name.split(' ', 1)[0]
+    : aboutSummary.name;
 
   const handleDownloadClick = () => {
     downloadResumePdf();
@@ -59,16 +59,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onTagClick }) => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#E5E5E0]">
             <div className="space-y-3 max-w-2xl">
               {/* Name - larger font */}
-              <h3 className="text-[2.2rem] sm:text-[2.8rem] font-black text-[#111111] uppercase tracking-tighter leading-[0.95] flex items-baseline">
-                <span>{primaryName}</span>
-                {secondaryName && (
-                  <>
-                    <span className="w-[0.25em] inline-block" />
-                    <span className="text-lg sm:text-xl font-black italic uppercase tracking-tighter text-[#659900]">
-                      {secondaryName}
-                    </span>
-                  </>
-                )}
+              <h3 className="text-[2.2rem] sm:text-[2.8rem] font-black text-[#111111] uppercase tracking-tighter leading-[0.95]">
+                {displayName}
               </h3>
 
               {/* Title - larger font */}
@@ -90,18 +82,18 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onTagClick }) => {
 
             {/* Right side: Photo placeholder */}
             <div className="flex flex-col items-center self-start md:self-auto md:self-end md:w-52 lg:w-64">
-              {/* Square passport photo placeholder */}
-              <div className="w-24 h-32 sm:w-28 sm:h-36 bg-[#F5F5F0] border-2 border-dashed border-[#D1D1C8] rounded-3xl flex items-center justify-center overflow-hidden shrink-0">
+              {/* Photo placeholder */}
+              <div className="w-24 h-24 sm:w-28 sm:h-28 bg-[#F5F5F0] border-2 border-dashed border-[#D1D1C8] rounded-3xl flex items-center justify-center overflow-hidden shrink-0">
                 {aboutSummary.photoUrl ? (
                   <img
                     src={aboutSummary.photoUrl}
-                    alt="证件照"
+                    alt="照片"
                     className="w-full h-full object-cover rounded-3xl"
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-1 text-gray-400">
                     <User className="w-8 h-8" />
-                    <span className="text-[10px] font-mono font-bold uppercase">证件照</span>
+                    <span className="text-[10px] font-mono font-bold uppercase">照片（等待更新）</span>
                   </div>
                 )}
               </div>
