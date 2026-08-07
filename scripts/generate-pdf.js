@@ -8,7 +8,7 @@ if (!fs.existsSync(publicDir)) {
 }
 
 const pdfPath = path.join(publicDir, '林克檑-个人简历.pdf');
-const sourcePath = path.join(os.homedir(), 'Desktop', 'CV', '林克檑简历202606.pdf');
+const sourcePath = path.join(os.homedir(), 'Desktop', 'CV', '林克檑-个人简历.pdf');
 
 if (fs.existsSync(sourcePath)) {
   fs.copyFileSync(sourcePath, pdfPath);
