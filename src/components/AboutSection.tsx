@@ -71,7 +71,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onTagClick }) => {
               {/* Born + Location tags moved below title */}
               <div className="flex items-center gap-3 flex-wrap pt-1">
                 <span className="px-3 py-0.5 bg-[#8ACE00] text-[#111111] text-xs font-mono font-bold rounded-full">
-                  BORN 2001.07.17
+                  BORN 2001.07
                 </span>
                 <span className="px-3 py-0.5 bg-[#111111] text-white text-xs font-mono font-bold rounded-full flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-[#8ACE00]" />
