@@ -146,8 +146,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       projectsRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          // Auto-seed disabled. If empty, just show empty state.
-          setProjects([]);
+          setProjects(INITIAL_PROJECTS);
         } else {
           const items: ProjectItem[] = snapshot.docs.map((d) => d.data() as ProjectItem);
           setProjects(items);
@@ -168,7 +167,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       experimentsRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          setExperiments([]);
+          setExperiments(INITIAL_EXPERIMENTS);
         } else {
           const items: ExperimentItem[] = snapshot.docs.map((d) => d.data() as ExperimentItem);
           setExperiments(items);
@@ -256,7 +255,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       questionsRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          setQuestions([]);
+          setQuestions(DEFAULT_QUESTIONS);
         } else {
           const items: MindQuestion[] = snapshot.docs.map((d) => d.data() as MindQuestion);
           setQuestions(items);
@@ -300,7 +299,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       ideasRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          setIdeas([]);
+          setIdeas(INITIAL_IDEAS);
         } else {
           const items: IdeaItem[] = snapshot.docs.map((d) => d.data() as IdeaItem);
           setIdeas(items);
