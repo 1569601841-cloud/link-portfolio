@@ -1,35 +1,28 @@
 // Lightweight Web Audio API 8-bit Sound Synthesizer
 let audioCtx: AudioContext | null = null;
 let isMuted = false;
-let audioUnlocked = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-    if (AudioContextClass) {
-      audioCtx = new AudioContextClass();
-      // On mobile, AudioContext starts suspended. Must be resumed by user gesture.
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-    }
+    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    if (AC) audioCtx = new AC();
   }
   return audioCtx;
 }
 
-// Unlock audio on first real user interaction (tap/click).
-// This MUST run inside the gesture event handler for mobile browsers to allow it.
+// On mobile, AudioContext MUST be created/resumed inside a user gesture.
+// We listen for the first tap/click, create the context, and resume it.
 if (typeof window !== 'undefined') {
   const unlock = () => {
-    if (audioUnlocked) return;
-    const ctx = getAudioContext();
-    if (ctx) {
-      ctx.resume().then(() => { audioUnlocked = true; }).catch(() => {});
-    }
+    if (audioCtx) return; // already created
+    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    audioCtx.resume().catch((e) => console.warn('Audio unlock failed:', e));
   };
-  document.addEventListener('pointerdown', unlock, { passive: true });
-  document.addEventListener('touchstart', unlock, { passive: true });
+  document.addEventListener('pointerdown', unlock, { once: true });
+  document.addEventListener('touchstart', unlock, { once: true });
 }
 
 export function toggleAudioMute(): boolean {
