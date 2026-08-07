@@ -1,0 +1,57 @@
+{
+  "entities": {
+    "projects": {
+      "title": "Projects",
+      "description": "Portfolio project items shared across all visitors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "shortDesc": { "type": "string" },
+        "fullDesc": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "coverImage": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "links": {
+          "type": "object",
+          "properties": {
+            "demo": { "type": "string" },
+            "github": { "type": "string" },
+            "figma": { "type": "string" }
+          }
+        },
+        "highlight": { "type": "boolean" },
+        "date": { "type": "string" },
+        "role": { "type": "string font-mono" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "shortDesc", "category"]
+    },
+    "experiments": {
+      "title": "Experiments",
+      "description": "Playground experiment items shared across all visitors",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "interactiveType": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "description", "category"]
+    }
+  },
+  "security": {
+    "projects": {
+      "read": "true",
+      "write": "true"
+    },
+    "experiments": {
+      "read": "true",
+      "write": "true"
+    }
+  }
+}

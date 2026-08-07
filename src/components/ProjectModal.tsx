@@ -1,0 +1,364 @@
+import React, { useState } from 'react';
+import { usePortfolio } from '../context/PortfolioContext';
+import { CheckCircle2, Quote, Edit3, ChevronLeft, ChevronRight } from 'lucide-react';
+import { playClickSound } from '../utils/soundEffects';
+import { ProjectEditModal } from './ProjectEditModal';
+
+interface ProjectModalProps {
+  projectId: string | null;
+  onClose: () => void;
+  onTagClick: (tag: string) => void;
+}
+
+export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, onTagClick }) => {
+  const { projects, experiments, isAdminMode, deleteProject, deleteExperiment } = usePortfolio();
+  const [editingModalOpen, setEditingModalOpen] = useState(false);
+  const [deletingConfirm, setDeletingConfirm] = useState(false);
+  const [mediaIndex, setMediaIndex] = useState(0);
+
+  if (!projectId) return null;
+
+  // Search in projects first, then experiments
+  const project = projects.find((p) => p.id === projectId);
+  const experiment = experiments.find((e) => e.id === projectId);
+
+  if (!project && !experiment) return null;
+
+  const mediaItems = project?.mediaItems && project.mediaItems.length > 0
+    ? project.mediaItems
+    : project?.coverImage
+      ? [{ id: 'legacy-cover', type: 'image' as const, url: project.coverImage, alt: project.title }]
+      : [];
+
+  const currentMedia = mediaItems[mediaIndex] || null;
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-50 bg-[#1A1A1A]/70 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8 animate-fade-in"
+        onClick={onClose}
+      >
+        {/* Outer wrapper: keeps exit button fixed outside on the right while modal card contents scroll */}
+        <div
+          className="relative max-w-3xl w-full max-h-[88vh] flex flex-col animate-scale-up"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Top/Right External Actions (Fixed outside the card on the right on desktop with 90px gap, top-right on mobile) */}
+          <div className="absolute -top-14 right-0 sm:top-0 sm:left-[calc(100%+90px)] z-30 flex sm:flex-col items-center gap-2.5">
+            <button
+              onClick={onClose}
+              title="关闭 (Close)"
+              className="w-10 h-10 bg-white hover:bg-[#8ACE00] text-[#111111] rounded-full flex items-center justify-center transition-all text-base font-mono font-bold shadow-lg cursor-pointer hover:scale-105 shrink-0"
+            >
+              ✕
+            </button>
+
+            {isAdminMode && (
+              <>
+                <button
+                  onClick={() => {
+                    playClickSound();
+                    setEditingModalOpen(true);
+                  }}
+                  title="编辑"
+                  className="px-3.5 py-2 bg-[#8ACE00] hover:bg-[#7BB800] text-[#111111] rounded-full text-xs font-mono font-bold transition-all flex items-center gap-1 shadow-lg border border-[#8ACE00] cursor-pointer shrink-0"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">编辑</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    playClickSound();
+                    if (deletingConfirm) {
+                      if (project) deleteProject(project.id);
+                      else if (experiment) deleteExperiment(experiment.id);
+                      onClose();
+                    } else {
+                      setDeletingConfirm(true);
+                    }
+                  }}
+                  title="删除"
+                  className={`px-3.5 py-2 rounded-full text-xs font-mono font-bold transition-all flex items-center gap-1 cursor-pointer shadow-lg shrink-0 ${
+                    deletingConfirm
+                      ? 'bg-red-600 text-white animate-pulse'
+                      : 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200'
+                  }`}
+                >
+                  <span>{deletingConfirm ? '确认删除？' : '删除'}</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Modal Container with Rounded Corners & Isolated Scrollbar */}
+          <div className="bg-white w-full shadow-2xl border border-[#E5E5E0] rounded-2xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div className="p-6 sm:p-8 overflow-y-auto modal-scrollbar flex-1">
+              {project ? (
+                <div>
+                  {/* Header Badge & Category */}
+                  <div className="flex items-center gap-3 mb-4 pr-2">
+                    <span className="text-3xl p-2 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{project.emoji}</span>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono px-2.5 py-0.5 bg-[#111111] text-white font-bold rounded-full uppercase tracking-wider">
+                          {project.category}
+                        </span>
+                        <span className="text-xs text-gray-500 font-mono font-bold">{project.timeframe}</span>
+                      </div>
+                      <h3 className="text-xl sm:text-2xl font-black text-[#111111] mt-1 uppercase italic">
+                        {project.title}
+                      </h3>
+                    </div>
+                  </div>
+
+              <p className="text-xs font-mono font-bold text-gray-500 mb-6 pb-4 border-b border-[#E5E5E0]">
+                [CLIENT / ORG] {project.clientOrOrg}
+              </p>
+
+              {/* Media Gallery Slot */}
+              {mediaItems.length > 0 ? (
+                <div className="mb-6">
+                  <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] relative flex items-center justify-center text-gray-400 overflow-hidden group/gallery">
+                    {currentMedia?.type === 'video' ? (
+                      <video
+                        src={currentMedia.url}
+                        controls
+                        className="w-full h-full object-cover"
+                        preload="metadata"
+                      />
+                    ) : (
+                      <img
+                        src={currentMedia?.url}
+                        alt={currentMedia?.alt || project.title}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+
+                    {mediaItems.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setMediaIndex((prev) => (prev > 0 ? prev - 1 : mediaItems.length - 1))}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/70 hover:bg-white/95 text-[#111111] flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-all duration-300 backdrop-blur-xs shadow-lg"
+                        >
+                          <ChevronLeft className="w-5 h-5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMediaIndex((prev) => (prev < mediaItems.length - 1 ? prev + 1 : 0))}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/70 hover:bg-white/95 text-[#111111] flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-all duration-300 backdrop-blur-xs shadow-lg"
+                        >
+                          <ChevronRight className="w-5 h-5" />
+                        </button>
+                        <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-xs text-white text-[10px] font-mono font-bold">
+                          {mediaIndex + 1} / {mediaItems.length}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] mb-6 relative flex items-center justify-center text-gray-400 overflow-hidden">
+                  <div className="text-center p-4">
+                    <span className="text-5xl select-none block mb-2">{project.emoji}</span>
+                    <span className="text-xs font-mono text-gray-400 uppercase tracking-widest bg-white/80 px-3 py-1 rounded-full border border-[#E5E5E0]">
+                      PROJECT FULL COVER / 核心视觉图位置
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {/* Background & Challenge */}
+              <div className="mb-6 space-y-4">
+                <div>
+                  <h4 className="text-xs font-mono text-[#659900] font-bold uppercase tracking-widest mb-1">
+                    📌 BACKGROUND & CHALLENGE / 痛点与背景
+                  </h4>
+                  <p className="text-xs sm:text-sm text-[#111111] leading-relaxed bg-[#F5F5F0] p-4 rounded-xl border border-[#E5E5E0] font-medium">
+                    {project.background}
+                  </p>
+                </div>
+
+                {/* Solution */}
+                <div>
+                  <h4 className="text-xs font-mono text-[#659900] font-bold uppercase tracking-widest mb-1">
+                    💡 SOLUTION & BLUEPRINT / 创意策划与服务解法
+                  </h4>
+                  <p className="text-xs sm:text-sm text-[#111111] leading-relaxed bg-[#8ACE00]/10 p-4 rounded-xl border border-[#8ACE00]/30 font-medium">
+                    {project.solution}
+                  </p>
+                </div>
+
+                {/* Impact Metrics */}
+                <div>
+                  <h4 className="text-xs font-mono text-[#659900] font-bold uppercase tracking-widest mb-2">
+                    📈 IMPACT & METRICS / 亮点成果与数据
+                  </h4>
+                  <div className="space-y-2">
+                    {project.impact.map((item, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#111111] font-medium">
+                        <CheckCircle2 className="w-4 h-4 text-[#659900] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Deliverables */}
+                {project.deliverables && project.deliverables.length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-mono text-[#659900] font-bold uppercase tracking-widest mb-2">
+                      📦 DELIVERABLES / 核心交付产出物
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {project.deliverables.map((d, idx) => (
+                        <div key={idx} className="p-3 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0] text-xs font-mono font-bold text-[#111111] flex items-center gap-2">
+                          <span className="w-2 h-2 bg-[#8ACE00] rounded-full" />
+                          <span>{d}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Quote */}
+                {project.quote && (
+                  <div className="p-4 bg-[#111111] text-white rounded-xl border border-[#111111] mt-6 shadow-md">
+                    <Quote className="w-5 h-5 text-[#8ACE00] mb-1" />
+                    <p className="text-xs sm:text-sm font-serif italic text-gray-200">
+                      {project.quote}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal Tags */}
+              <div className="pt-4 border-t border-[#E5E5E0] flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs font-mono font-bold px-3 py-1 bg-[#F5F5F0] text-[#111111] border border-[#E5E5E0] rounded-full"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : (
+            /* Experiment Modal View */
+            <div>
+              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E5E5E0] pr-2">
+                <span className="text-3xl p-2 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{experiment?.emoji}</span>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-mono px-2.5 py-0.5 bg-[#111111] text-white font-bold rounded-full uppercase tracking-wider">
+                      {experiment?.subtitle || 'AIGC / EXPERIMENT'}
+                    </span>
+                    <span className="text-xs text-gray-500 font-mono font-bold">{experiment?.timeframe || '2026'}</span>
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-black text-[#111111] mt-1 uppercase italic">
+                    {experiment?.title}
+                  </h3>
+                </div>
+              </div>
+
+              {/* Experiment Media Gallery */}
+              {(() => {
+                const expMediaItems = experiment?.mediaItems && experiment.mediaItems.length > 0
+                  ? experiment.mediaItems
+                  : experiment?.coverImage
+                    ? [{ id: 'legacy-cover', type: 'image' as const, url: experiment.coverImage, alt: experiment.title }]
+                    : [];
+                const expCurrentMedia = expMediaItems[mediaIndex] || expMediaItems[0] || null;
+
+                return expMediaItems.length > 0 && expCurrentMedia ? (
+                  <div className="mb-6">
+                    <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] relative overflow-hidden group/gallery">
+                      {expCurrentMedia.type === 'video' ? (
+                        <video src={expCurrentMedia.url} controls className="w-full h-full object-cover" preload="metadata" />
+                      ) : (
+                        <img src={expCurrentMedia.url} alt={expCurrentMedia.alt || experiment?.title} className="w-full h-full object-cover" />
+                      )}
+
+                      {expMediaItems.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setMediaIndex((prev) => (prev > 0 ? prev - 1 : expMediaItems.length - 1))}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/70 hover:bg-white/95 text-[#111111] flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-all duration-300 backdrop-blur-xs shadow-lg"
+                          >
+                            <ChevronLeft className="w-5 h-5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setMediaIndex((prev) => (prev < expMediaItems.length - 1 ? prev + 1 : 0))}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/70 hover:bg-white/95 text-[#111111] flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-all duration-300 backdrop-blur-xs shadow-lg"
+                          >
+                            <ChevronRight className="w-5 h-5" />
+                          </button>
+                          <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-xs text-white text-[10px] font-mono font-bold">
+                            {mediaIndex + 1} / {expMediaItems.length}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] mb-6 relative flex items-center justify-center text-gray-400 overflow-hidden">
+                    <div className="text-center p-4">
+                      <span className="text-5xl select-none block mb-2">{experiment?.emoji}</span>
+                      <span className="text-xs font-mono text-gray-400 uppercase tracking-widest bg-white/80 px-3 py-1 rounded-full border border-[#E5E5E0]">
+                        EXPERIMENT COVER / 实验展示图位置
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <p className="text-xs sm:text-sm text-[#111111] leading-relaxed mb-6 bg-[#F5F5F0] p-4 rounded-xl border border-[#E5E5E0] font-medium">
+                {experiment?.description}
+              </p>
+
+              <div className="mb-6">
+                <h4 className="text-xs font-mono text-[#659900] font-bold uppercase tracking-widest mb-2">
+                  ⚙️ TECH STACK / 技术栈
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {experiment?.techStack.map((t) => (
+                    <span key={t} className="px-3 py-1 bg-white text-[#111111] text-xs font-mono font-bold rounded-lg border border-[#E5E5E0]">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-[#E5E5E0] flex flex-wrap gap-1.5">
+                {experiment?.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-xs font-mono font-bold px-3 py-1 bg-[#F5F5F0] text-[#111111] border border-[#E5E5E0] rounded-full"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+
+      {/* Editing Modal */}
+      {editingModalOpen && (
+        <ProjectEditModal
+          isOpen={editingModalOpen}
+          onClose={() => setEditingModalOpen(false)}
+          editType={project ? 'project' : 'experiment'}
+          initialItem={project || experiment}
+        />
+      )}
+    </>
+  );
+};

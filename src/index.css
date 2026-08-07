@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #F5F5F0;
+    color: #1A1A1A;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+}
+
+/* Text Selection Styling */
+::selection {
+  background-color: #8ACE00;
+  color: #FFFFFF;
+}
+::-moz-selection {
+  background-color: #8ACE00;
+  color: #FFFFFF;
+}
+
+/* Custom scrollbar for Artistic Flair theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F5F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #1A1A1A;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8ACE00;
+}
+
+/* Modal & Rounded Container Scrollbar Compatibility */
+.modal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #C2C2B8 transparent;
+}
+
+.modal-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  border: none;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background: #C2C2B8;
+  border-radius: 9999px;
+  border: 2px solid #FFFFFF;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #8ACE00;
+}
+
+@keyframes shrink {
+  from { width: 100%; }
+  to { width: 0%; }
+}
+
+@keyframes magnetSnapGap {
+  0% {
+    width: 0.35em;
+    transform: scaleX(1);
+  }
+  25% {
+    width: 0.16em;
+    transform: scaleX(0.5);
+  }
+  55% {
+    width: 0.42em;
+    transform: scaleX(1.15);
+  }
+  80% {
+    width: 0.33em;
+    transform: scaleX(0.95);
+  }
+  100% {
+    width: 0.35em;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes magnetSnapLeft {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(6px);
+  }
+  55% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(1px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes magnetSnapRight {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  55% {
+    transform: translateX(3px);
+  }
+  80% {
+    transform: translateX(-1px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-magnet-gap {
+  animation: magnetSnapGap 0.55s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.animate-magnet-left {
+  animation: magnetSnapLeft 0.55s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+.animate-magnet-right {
+  animation: magnetSnapRight 0.55s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}

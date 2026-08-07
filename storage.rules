@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow anyone to read uploaded files (needed for displaying images)
+    match /{allPaths=**} {
+      allow read: if true;
+    }
+
+    // Only allow write to the projects/ folder, file size max 10MB
+    match /projects/{allPaths=**} {
+      allow write: if request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

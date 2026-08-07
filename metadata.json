@@ -1,0 +1,6 @@
+{
+  "name": "Link's Portfolio & Interactive Hub",
+  "description": "创意策划 · 服务设计 · AIGC/Vibe Coding 实验者 林克檑 (Link) 的个人作品集与创意脑回路乐园",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
