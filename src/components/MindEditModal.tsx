@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { BookItem, MiniEssay, MindQuestion } from '../types';
-import { X, Save, Plus, Trash2, BookOpen, MessageSquare, Tag, HelpCircle, Brain } from 'lucide-react';
+import { X, Save, Plus, Trash2, BookOpen, MessageSquare, Tag, HelpCircle, Brain, CheckCircle2 } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 
 interface MindEditModalProps {
@@ -23,6 +23,7 @@ export const MindEditModal: React.FC<MindEditModalProps> = ({ isOpen, onClose })
   } = usePortfolio();
 
   const [activeTab, setActiveTab] = useState<'questions' | 'books' | 'essays' | 'tags'>('questions');
+  const [saved, setSaved] = useState(false);
 
   // Local Form States
   const [books, setBooks] = useState<BookItem[]>(readingList);
@@ -51,7 +52,8 @@ export const MindEditModal: React.FC<MindEditModalProps> = ({ isOpen, onClose })
       await saveFutureTags(tags);
     }
 
-    onClose();
+    setSaved(true);
+    setTimeout(() => { setSaved(false); onClose(); }, 1000);
   };
 
   // Helper for books
@@ -523,25 +525,22 @@ export const MindEditModal: React.FC<MindEditModalProps> = ({ isOpen, onClose })
           )}
 
           {/* Action Bar */}
+          {saved ? (
+            <div className="pt-4 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-2 animate-bounce">
+                <CheckCircle2 className="w-8 h-8 text-[#8ACE00]" />
+                <span className="text-sm font-bold text-[#111111]">保存成功！已同步到云端</span>
+              </div>
+            </div>
+          ) : (
           <div className="pt-4 flex items-center justify-end gap-3 border-t border-[#E5E5E0]">
-            <button
-              type="button"
-              onClick={() => {
-                playClickSound();
-                onClose();
-              }}
-              className="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-mono text-xs font-bold rounded-lg transition-colors cursor-pointer"
-            >
-              取消
-            </button>
-            <button
-              type="submit"
-              className="px-6 py-2.5 bg-[#8ACE00] hover:bg-[#7BB800] text-[#111111] font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-2 shadow-xs cursor-pointer"
-            >
+            <button type="button" onClick={() => { playClickSound(); onClose(); }} className="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-mono text-xs font-bold rounded-lg transition-colors cursor-pointer">取消</button>
+            <button type="submit" className="px-6 py-2.5 bg-[#8ACE00] hover:bg-[#7BB800] text-[#111111] font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-2 shadow-xs cursor-pointer">
               <Save className="w-4 h-4" />
               <span>保存更新到云端</span>
             </button>
           </div>
+          )}
         </form>
       </div>
     </div>
