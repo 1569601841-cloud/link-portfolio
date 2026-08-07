@@ -1,6 +1,7 @@
 // Lightweight Web Audio API 8-bit Sound Synthesizer
 let audioCtx: AudioContext | null = null;
 let isMuted = false;
+let audioUnlocked = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -8,24 +9,27 @@ function getAudioContext(): AudioContext | null {
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
+      // On mobile, AudioContext starts suspended. Must be resumed by user gesture.
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
     }
-  }
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
   }
   return audioCtx;
 }
 
-// Unlock AudioContext on first user interaction (required for mobile browsers)
+// Unlock audio on first real user interaction (tap/click).
+// This MUST run inside the gesture event handler for mobile browsers to allow it.
 if (typeof window !== 'undefined') {
-  const unlockAudio = () => {
+  const unlock = () => {
+    if (audioUnlocked) return;
     const ctx = getAudioContext();
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    if (ctx) {
+      ctx.resume().then(() => { audioUnlocked = true; }).catch(() => {});
     }
   };
-  document.addEventListener('touchstart', unlockAudio, { once: true });
-  document.addEventListener('click', unlockAudio, { once: true });
+  document.addEventListener('pointerdown', unlock, { passive: true });
+  document.addEventListener('touchstart', unlock, { passive: true });
 }
 
 export function toggleAudioMute(): boolean {
@@ -40,7 +44,7 @@ export function getAudioMuteState(): boolean {
 export function playEatSound() {
   if (isMuted) return;
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
 
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
@@ -63,7 +67,7 @@ export function playEatSound() {
 export function playLevelUpSound() {
   if (isMuted) return;
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
 
   const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]; // C E G C E G
   notes.forEach((freq, idx) => {
@@ -88,7 +92,7 @@ export function playLevelUpSound() {
 export function playClickSound() {
   if (isMuted) return;
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
 
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
