@@ -64,7 +64,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onTagClick }) => {
                 {secondaryName && (
                   <>
                     <span className="w-[0.25em] inline-block" />
-                    <span className="text-lg sm:text-xl font-mono font-semibold uppercase tracking-[0.3em] text-[#659900]">
+                    <span className="text-lg sm:text-xl font-black italic uppercase tracking-tighter text-[#659900]">
                       {secondaryName}
                     </span>
                   </>
