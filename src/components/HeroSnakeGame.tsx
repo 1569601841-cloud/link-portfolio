@@ -60,6 +60,8 @@ const generateRandomFoodPositions = (
   const minY = 1;
   const maxY = Math.max(minY + 2, rows - 2);
 
+  // Adaptive forbidden zone: blocks text area proportionally to device size.
+  // On desktop (wider col count), text takes less proportional horizontal space.
   const isBlockedByUI = (gx: number, gy: number): boolean => {
     if (!forbiddenZone) return false;
     return gx >= forbiddenZone.minGx && gx <= forbiddenZone.maxGx && gy >= forbiddenZone.minGy && gy <= forbiddenZone.maxGy;
@@ -198,18 +200,17 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
       setGridState({ cols, rows, cellSize: exactSquareCellSize });
       gridStateRef.current = { cols, rows, cellSize: exactSquareCellSize };
 
-      // Measure text block → grid forbidden zone
-      if (textBlockRef.current) {
-        const textRect = textBlockRef.current.getBoundingClientRect();
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const pad = exactSquareCellSize * 0.5;
-        forbiddenZoneRef.current = {
-          minGx: Math.max(0, Math.floor((textRect.left - containerRect.left - pad) / exactSquareCellSize)),
-          maxGx: Math.min(cols - 1, Math.ceil((textRect.right - containerRect.left + pad) / exactSquareCellSize)),
-          minGy: Math.max(0, Math.floor((textRect.top - containerRect.top - pad) / exactSquareCellSize)),
-          maxGy: Math.min(rows - 1, Math.ceil((textRect.bottom - containerRect.top + pad) / exactSquareCellSize)),
-        };
-      }
+      // Adaptive forbidden zone: blocks only where text/buttons actually sit.
+      // Desktop (>40 cols): ~50% width, ~55% height from top (like original).
+      // Smaller screens: proportionally more horizontal space blocked.
+      const colRatio = cols > 40 ? 0.50 : cols > 28 ? 0.52 : cols > 20 ? 0.55 : 0.58;
+      const rowRatio = rows > 25 ? 0.55 : rows > 18 ? 0.58 : rows > 14 ? 0.60 : 0.62;
+      forbiddenZoneRef.current = {
+        minGx: 1,
+        maxGx: Math.max(4, Math.floor(cols * colRatio)),
+        minGy: Math.floor(rows * 0.12),
+        maxGy: Math.floor(rows * rowRatio),
+      };
 
       if (!foodsInitializedRef.current) {
         foodsInitializedRef.current = true;
