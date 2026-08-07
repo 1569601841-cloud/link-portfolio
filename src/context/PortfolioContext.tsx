@@ -9,58 +9,78 @@ import { db } from '../lib/firebase';
 import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
 const DEFAULT_BRAIN_NODES: BrainNode[] = [
-  { name: '服务设计', desc: '以同理心拆解全局触点，用蓝图连接商业价值与用户满意度。', color: '#8ACE00' },
-  { name: 'AIGC Vibe Coding', desc: '用自然语言敲代码，把 50 页 PPT 转化为半天建成的原型。', color: '#06B6D4' },
-  { name: '爆款暗号营销', desc: '拒绝冰冷满减，用会心的社畜暗号撬动社群自发传播。', color: '#F59E0B' },
-  { name: '亲子科普转译', desc: '将复杂的新污染物拟人化，用桌游让教育润物细无声。', color: '#8B5CF6' },
-  { name: '2001 属蛇哲学', desc: '吃掉多学科杂乱灵感，消化吐出真正能落地的创意价值。', color: '#EF4444' },
+  {
+    "color": "#8ACE00",
+    "desc": "以同理心拆解全局触点，用蓝图连接商业价值与用户满意度。",
+    "name": "服务设计"
+  },
+  {
+    "desc": "用自然语言敲代码，把 50 页 PPT 转化为半天建成的原型。",
+    "name": "AIGC Vibe Coding",
+    "color": "#06B6D4"
+  },
+  {
+    "desc": "拒绝冰冷满减，用会心的社畜暗号撬动社群自发传播。",
+    "color": "#F59E0B",
+    "name": "爆款暗号营销"
+  },
+  {
+    "desc": "将复杂的新污染物拟人化，用桌游让教育润物细无声。",
+    "color": "#8B5CF6",
+    "name": "亲子科普转译"
+  },
+  {
+    "color": "#EF4444",
+    "name": "2001 属蛇哲学",
+    "desc": "吃掉多学科杂乱灵感，消化吐出真正能落地的创意价值。"
+  }
 ];
 
 const DEFAULT_QUESTIONS: MindQuestion[] = [
   {
-    id: 'q-1',
-    question: 'AI 会让未来的人类更有创意，还是会让人类的思维退化？',
-    description: '当生成式 AI 能在几秒钟内完成 50 个创意方案，设计师的核心竞争力是提问与鉴赏力，还是深度的动手构建能力？',
-    category: 'AIGC 与未来设计',
-    createdAt: '2026.08.01',
-    comments: [
+    "category": "AIGC 与未来设计",
+    "comments": [
       {
-        id: 'c-1',
-        author: '极客设计迷',
-        content: '我认为 AI 会极大地降低试错成本，让不擅长画图的人也能表达思想，创意总量会爆发，但精品鉴赏力变难了！',
-        createdAt: '2026.08.02 10:15',
+        "content": "我认为 AI 会极大地降低试错成本，让不擅长画图的人也能表达思想，创意总量会爆发，但精品鉴赏力变难了！",
+        "createdAt": "2026.08.02 10:15",
+        "id": "c-1",
+        "author": "极客设计迷"
       },
       {
-        id: 'c-2',
-        author: 'Link',
-        content: '这就是我做 Vibe Coding 的灵感来源——把技术门槛抹平后，剩下的就是对商业痛点和人性洞察的极度考验。',
-        createdAt: '2026.08.02 11:00',
-      },
+        "content": "这就是我做 Vibe Coding 的灵感来源——把技术门槛抹平后，剩下的就是对商业痛点和人性洞察的极度考验。",
+        "createdAt": "2026.08.02 11:00",
+        "id": "c-2",
+        "author": "Link"
+      }
     ],
+    "description": "当生成式 AI 能在几秒钟内完成 50 个创意方案，设计师的核心竞争力是提问与鉴赏力，还是深度的动手构建能力？",
+    "question": "AI 会让未来的人类更有创意，还是会让人类的思维退化？",
+    "createdAt": "2026.08.01",
+    "id": "q-1"
   },
   {
-    id: 'q-2',
-    question: '服务设计的核心，到底在于规范流程标准，还是在于洞察人性幽微？',
-    description: '在许多商业触点中，标准化 SOP 往往显得冰冷，而有温度的服务往往来自对小概率情绪的特别回应。',
-    category: '服务设计哲学',
-    createdAt: '2026.08.03',
-    comments: [
+    "comments": [
       {
-        id: 'c-3',
-        author: '社群运营官',
-        content: '标准线决定底线，洞察力决定上限！满分服务都是在标准流程之外给用户的额外惊喜。',
-        createdAt: '2026.08.04 15:20',
-      },
+        "id": "c-3",
+        "createdAt": "2026.08.04 15:20",
+        "author": "社群运营官",
+        "content": "标准线决定底线，洞察力决定上限！满分服务都是在标准流程之外给用户的额外惊喜。"
+      }
     ],
+    "category": "服务设计哲学",
+    "createdAt": "2026.08.03",
+    "description": "在许多商业触点中，标准化 SOP 往往显得冰冷，而有温度的服务往往来自对小概率情绪的特别回应。",
+    "id": "q-2",
+    "question": "服务设计的核心，到底在于规范流程标准，还是在于洞察人性幽微？"
   },
   {
-    id: 'q-3',
-    question: '个人作品集应该像一张高冷的名片，还是像一座可以互动的思想博览会？',
-    description: '许多传统 Portfolio 只展示完美的终局 GIF 和 PPT 图纸，而我更希望展示迭代过程、思维火花以及未完成的灵感节点。',
-    category: '作品集思考',
-    createdAt: '2026.08.05',
-    comments: [],
-  },
+    "description": "许多传统 Portfolio 只展示完美的终局 GIF 和 PPT 图纸，而我更希望展示迭代过程、思维火花以及未完成的灵感节点。",
+    "comments": [],
+    "category": "作品集思考",
+    "id": "q-3",
+    "createdAt": "2026.08.05",
+    "question": "个人作品集应该像一张高冷的名片，还是像一座可以互动的思想博览会？"
+  }
 ];
 
 interface PortfolioContextType {
@@ -108,8 +128,30 @@ interface PortfolioContextType {
 const PortfolioContext = createContext<PortfolioContextType | undefined>(undefined);
 
 const INITIAL_IDEAS: IdeaItem[] = [
-  { id: 'idea-1', content: '在键盘里钓鱼', author: 'Link', createdAt: '2026.08.01', isFromAdmin: true, likes: 0 },
-  { id: 'idea-2', content: '人生老虎机', author: 'Link', createdAt: '2026.08.02', isFromAdmin: true, likes: 0 },
+  {
+    "createdAt": "2026.08.01",
+    "content": "在键盘里钓鱼",
+    "likes": 0,
+    "isFromAdmin": true,
+    "author": "Link",
+    "id": "idea-1"
+  },
+  {
+    "author": "匿名灵感",
+    "createdAt": "2026.08.07",
+    "id": "idea-1786107315142",
+    "content": "哈哈哈哈哈哈哈",
+    "likes": 1,
+    "isFromAdmin": false
+  },
+  {
+    "author": "Link",
+    "id": "idea-2",
+    "content": "人生老虎机",
+    "createdAt": "2026.08.02",
+    "likes": 0,
+    "isFromAdmin": true
+  }
 ];
 
 const ADMIN_MODE_KEY = 'link_portfolio_admin_active';
