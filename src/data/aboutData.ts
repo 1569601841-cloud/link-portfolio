@@ -2,7 +2,7 @@ import { TimelineItem, SkillGroup } from '../types';
 
 export const ABOUT_SUMMARY = {
   name: '林克檑',
-  title: '创意策划人 · 服务设计师 · AIGC / Vibe Coding AI试用中',
+  title: '创意策划人 · 服务设计师 · AIGC / Vibe Coding AI使用中',
   birthYear: '2001.07.17',
   slogan: 'Linking Ideas, Feeding Curiosity.',
   bio: '本人具备广告创意策划与服务设计背景，曾参与品牌营销、周边文创、新媒体内容等项目策划，擅长提炼创意概念，并转化为文案、传播方案、产品与服务体验等，同时也具备AIGC与vibe coding 工具应用能力。',
