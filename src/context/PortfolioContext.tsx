@@ -6,7 +6,7 @@ import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELI
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
 import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
 import { db } from '../lib/firebase';
-import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch, getDoc } from 'firebase/firestore';
 
 const DEFAULT_BRAIN_NODES: BrainNode[] = [
   { name: '服务设计', desc: '以同理心拆解全局触点，用蓝图连接商业价值与用户满意度。', color: '#8ACE00' },
@@ -112,14 +112,23 @@ const INITIAL_IDEAS: IdeaItem[] = [
 ];
 
 const ADMIN_MODE_KEY = 'link_portfolio_admin_active';
-const SEEDED_KEY = 'link_portfolio_seeded_v1';
-
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const hasSeeded = useRef(localStorage.getItem(SEEDED_KEY) === 'true');
+  // Start as true (safe default) — only set to false if Firestore confirms no seed marker.
+  const hasSeeded = useRef(true);
 
-  const markSeeded = () => {
+  useEffect(() => {
+    const check = async () => {
+      try {
+        const snap = await getDoc(doc(db, 'content', '_seeded'));
+        hasSeeded.current = snap.exists();
+      } catch { hasSeeded.current = true; } // network error → stay safe
+    };
+    check();
+  }, []);
+
+  const markSeeded = async () => {
     hasSeeded.current = true;
-    localStorage.setItem(SEEDED_KEY, 'true');
+    try { await setDoc(doc(db, 'content', '_seeded'), { done: true }); } catch {}
   };
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
   const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS);
