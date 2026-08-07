@@ -225,8 +225,12 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
         },
       };
 
-      if (!foodsInitializedRef.current) {
+      const hasData = projects.length > 0 || experiments.length > 0;
+      if (!foodsInitializedRef.current && hasData) {
         foodsInitializedRef.current = true;
+        setActiveFoods(generateRandomFoodPositions(cols, rows, projects, experiments, easterEggs, forbiddenZoneRef.current));
+      } else if (foodsInitializedRef.current && activeFoodsRef.current.length === 0 && hasData) {
+        // Data arrived after initial load — regenerate foods
         setActiveFoods(generateRandomFoodPositions(cols, rows, projects, experiments, easterEggs, forbiddenZoneRef.current));
       } else if (oldCols !== cols || oldRows !== rows) {
         setActiveFoods((prev) =>
