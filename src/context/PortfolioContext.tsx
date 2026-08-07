@@ -168,16 +168,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       experimentsRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          try {
-            const batch = writeBatch(db);
-            INITIAL_EXPERIMENTS.forEach((exp) => {
-              const expRef = doc(db, 'experiments', exp.id);
-              batch.set(expRef, exp);
-            });
-            await batch.commit();
-          } catch (e) {
-            console.error('Error seeding initial experiments to Firestore:', e);
-          }
+          setExperiments([]);
         } else {
           const items: ExperimentItem[] = snapshot.docs.map((d) => d.data() as ExperimentItem);
           setExperiments(items);
@@ -265,16 +256,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       questionsRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          try {
-            const batch = writeBatch(db);
-            DEFAULT_QUESTIONS.forEach((q) => {
-              const qRef = doc(db, 'questions', q.id);
-              batch.set(qRef, q);
-            });
-            await batch.commit();
-          } catch (e) {
-            console.error('Error seeding initial questions to Firestore:', e);
-          }
+          setQuestions([]);
         } else {
           const items: MindQuestion[] = snapshot.docs.map((d) => d.data() as MindQuestion);
           setQuestions(items);
@@ -318,16 +300,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       ideasRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          try {
-            const batch = writeBatch(db);
-            INITIAL_IDEAS.forEach((idea) => {
-              const iRef = doc(db, 'ideas', idea.id);
-              batch.set(iRef, idea);
-            });
-            await batch.commit();
-          } catch (e) {
-            console.error('Error seeding initial ideas to Firestore:', e);
-          }
+          setIdeas([]);
         } else {
           const items: IdeaItem[] = snapshot.docs.map((d) => d.data() as IdeaItem);
           setIdeas(items);
