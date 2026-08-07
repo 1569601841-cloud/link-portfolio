@@ -19,7 +19,9 @@ function getAudioContext(): AudioContext | null {
 // HTTPS pages require a user gesture to activate AudioContext.
 // This listener fires on the very first mouse press or touch, before any click.
 if (typeof window !== 'undefined') {
-  document.addEventListener('pointerdown', () => getAudioContext(), { once: true });
+  const activate = () => getAudioContext();
+  document.addEventListener('pointerdown', activate, { once: true });
+  document.addEventListener('keydown', activate, { once: true });
 }
 
 export function toggleAudioMute(): boolean {
