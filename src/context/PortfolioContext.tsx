@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { ProjectItem, ExperimentItem, AboutSummary, TimelineItem, SkillGroup, BrainNode, BookItem, MiniEssay, MindQuestion, MindComment, EasterEggItem, IdeaItem } from '../types';
 import { PROJECTS_DATA as INITIAL_PROJECTS } from '../data/projectsData';
 import { EXPERIMENTS_DATA as INITIAL_EXPERIMENTS } from '../data/experimentsData';
@@ -112,8 +112,15 @@ const INITIAL_IDEAS: IdeaItem[] = [
 ];
 
 const ADMIN_MODE_KEY = 'link_portfolio_admin_active';
+const SEEDED_KEY = 'link_portfolio_seeded_v1';
 
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const hasSeeded = useRef(localStorage.getItem(SEEDED_KEY) === 'true');
+
+  const markSeeded = () => {
+    hasSeeded.current = true;
+    localStorage.setItem(SEEDED_KEY, 'true');
+  };
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
   const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS);
 
@@ -146,7 +153,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const unsubscribe = onSnapshot(
       projectsRef,
       async (snapshot) => {
-        if (snapshot.empty) {
+        if (snapshot.empty && !hasSeeded.current) {
           try {
             const batch = writeBatch(db);
             INITIAL_PROJECTS.forEach((p) => {
@@ -154,6 +161,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               batch.set(pRef, p);
             });
             await batch.commit();
+            markSeeded();
           } catch (e) {
             console.error('Error seeding initial projects to Firestore:', e);
           }
@@ -213,6 +221,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               timeline: INITIAL_TIMELINE,
               skills: INITIAL_SKILLS,
             });
+            markSeeded();
           } catch (e) {
             console.error('Error seeding initial about data to Firestore:', e);
           }
@@ -237,7 +246,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const unsubscribe = onSnapshot(
       mindRef,
       async (snapshot) => {
-        if (!snapshot.exists()) {
+        if (!snapshot.exists() && !hasSeeded.current) {
           try {
             await setDoc(mindRef, {
               brainNodes: DEFAULT_BRAIN_NODES,
@@ -245,6 +254,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               miniEssays: INITIAL_ESSAYS,
               futureTags: INITIAL_FUTURE_TAGS,
             });
+            markSeeded();
           } catch (e) {
             console.error('Error seeding initial mind data to Firestore:', e);
           }
@@ -318,6 +328,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (!snapshot.exists()) {
           try {
             await setDoc(easterEggsRef, { items: INITIAL_EASTER_EGGS });
+            markSeeded();
           } catch (e) {
             console.error('Error seeding initial easter eggs to Firestore:', e);
           }
