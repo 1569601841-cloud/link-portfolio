@@ -59,12 +59,15 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onTagClick }) => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#E5E5E0]">
             <div className="space-y-3 max-w-2xl">
               {/* Name - larger font */}
-              <h3 className="text-[2.2rem] sm:text-[2.8rem] font-black text-[#111111] uppercase tracking-tighter leading-[0.95] flex items-baseline gap-2 flex-wrap">
+              <h3 className="text-[2.2rem] sm:text-[2.8rem] font-black text-[#111111] uppercase tracking-tighter leading-[0.95] flex items-baseline">
                 <span>{primaryName}</span>
                 {secondaryName && (
-                  <span className="text-lg sm:text-xl font-mono font-semibold uppercase tracking-[0.3em] text-[#659900]">
-                    {secondaryName}
-                  </span>
+                  <>
+                    <span className="w-[0.25em] inline-block" />
+                    <span className="text-lg sm:text-xl font-mono font-semibold uppercase tracking-[0.3em] text-[#659900]">
+                      {secondaryName}
+                    </span>
+                  </>
                 )}
               </h3>
 
