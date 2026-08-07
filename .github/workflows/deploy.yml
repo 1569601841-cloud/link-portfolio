@@ -21,6 +21,8 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_ADMIN_PIN: "20010527"
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with:
