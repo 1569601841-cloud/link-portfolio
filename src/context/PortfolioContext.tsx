@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectItem, ExperimentItem, AboutSummary, TimelineItem, SkillGroup, BrainNode, BookItem, MiniEssay, MindQuestion, MindComment, EasterEggItem, IdeaItem } from '../types';
 import { PROJECTS_DATA as INITIAL_PROJECTS } from '../data/projectsData';
 import { EXPERIMENTS_DATA as INITIAL_EXPERIMENTS } from '../data/experimentsData';
@@ -6,7 +6,7 @@ import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELI
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
 import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
 import { db } from '../lib/firebase';
-import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch, getDoc } from 'firebase/firestore';
+import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 
 const DEFAULT_BRAIN_NODES: BrainNode[] = [
   { name: '服务设计', desc: '以同理心拆解全局触点，用蓝图连接商业价值与用户满意度。', color: '#8ACE00' },
@@ -113,23 +113,6 @@ const INITIAL_IDEAS: IdeaItem[] = [
 
 const ADMIN_MODE_KEY = 'link_portfolio_admin_active';
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Start as true (safe default) — only set to false if Firestore confirms no seed marker.
-  const hasSeeded = useRef(true);
-
-  useEffect(() => {
-    const check = async () => {
-      try {
-        const snap = await getDoc(doc(db, 'content', '_seeded'));
-        hasSeeded.current = snap.exists();
-      } catch { hasSeeded.current = true; } // network error → stay safe
-    };
-    check();
-  }, []);
-
-  const markSeeded = async () => {
-    hasSeeded.current = true;
-    try { await setDoc(doc(db, 'content', '_seeded'), { done: true }); } catch {}
-  };
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
   const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS);
 
@@ -162,18 +145,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const unsubscribe = onSnapshot(
       projectsRef,
       async (snapshot) => {
-        if (snapshot.empty && !hasSeeded.current) {
-          try {
-            const batch = writeBatch(db);
-            INITIAL_PROJECTS.forEach((p) => {
-              const pRef = doc(db, 'projects', p.id);
-              batch.set(pRef, p);
-            });
-            await batch.commit();
-            markSeeded();
-          } catch (e) {
-            console.error('Error seeding initial projects to Firestore:', e);
-          }
+        if (snapshot.empty) {
+          // Auto-seed disabled. If empty, just show empty state.
+          setProjects([]);
         } else {
           const items: ProjectItem[] = snapshot.docs.map((d) => d.data() as ProjectItem);
           setProjects(items);
@@ -224,16 +198,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       aboutRef,
       async (snapshot) => {
         if (!snapshot.exists()) {
-          try {
-            await setDoc(aboutRef, {
-              summary: INITIAL_ABOUT_SUMMARY,
-              timeline: INITIAL_TIMELINE,
-              skills: INITIAL_SKILLS,
-            });
-            markSeeded();
-          } catch (e) {
-            console.error('Error seeding initial about data to Firestore:', e);
-          }
+          setAboutSummary(INITIAL_ABOUT_SUMMARY);
+          setTimelineData(INITIAL_TIMELINE);
+          setSkillGroups(INITIAL_SKILLS);
         } else {
           const data = snapshot.data();
           if (data.summary) setAboutSummary(data.summary);
@@ -255,18 +222,11 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     const unsubscribe = onSnapshot(
       mindRef,
       async (snapshot) => {
-        if (!snapshot.exists() && !hasSeeded.current) {
-          try {
-            await setDoc(mindRef, {
-              brainNodes: DEFAULT_BRAIN_NODES,
-              readingList: INITIAL_READING,
-              miniEssays: INITIAL_ESSAYS,
-              futureTags: INITIAL_FUTURE_TAGS,
-            });
-            markSeeded();
-          } catch (e) {
-            console.error('Error seeding initial mind data to Firestore:', e);
-          }
+        if (!snapshot.exists()) {
+          setBrainNodes(INITIAL_READING ? DEFAULT_BRAIN_NODES : []);
+          setReadingList(INITIAL_READING);
+          setMiniEssays(INITIAL_ESSAYS);
+          setFutureTags(INITIAL_FUTURE_TAGS);
         } else {
           const data = snapshot.data();
           if (data.brainNodes) setBrainNodes(data.brainNodes);
@@ -335,12 +295,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       easterEggsRef,
       async (snapshot) => {
         if (!snapshot.exists()) {
-          try {
-            await setDoc(easterEggsRef, { items: INITIAL_EASTER_EGGS });
-            markSeeded();
-          } catch (e) {
-            console.error('Error seeding initial easter eggs to Firestore:', e);
-          }
+          setEasterEggs(INITIAL_EASTER_EGGS);
         } else {
           const data = snapshot.data();
           if (data && Array.isArray(data.items)) {
