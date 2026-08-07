@@ -253,13 +253,26 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  // Regenerate foods when data arrives after initial mount
+  // Regenerate foods when data arrives after initial mount — staggered reveal
   useEffect(() => {
     const hasItems = projects.length > 0 || experiments.length > 0;
     if (hasItems && activeFoods.length === 0 && gridStateRef.current.cols > 0) {
       foodsInitializedRef.current = true;
       const gs = gridStateRef.current;
-      setActiveFoods(generateRandomFoodPositions(gs.cols, gs.rows, projects, experiments, easterEggs, forbiddenZoneRef.current));
+      const all = generateRandomFoodPositions(gs.cols, gs.rows, projects, experiments, easterEggs, forbiddenZoneRef.current);
+      // Stagger: reveal 3-4 foods every 80ms
+      const BATCH = 4;
+      const INTERVAL = 80;
+      let i = 0;
+      const revealed: FoodItem[] = [];
+      const timer = setInterval(() => {
+        const batch = all.slice(i, i + BATCH);
+        revealed.push(...batch);
+        setActiveFoods([...revealed]);
+        i += BATCH;
+        if (i >= all.length) clearInterval(timer);
+      }, INTERVAL);
+      return () => clearInterval(timer);
     }
   }, [projects, experiments]);
 
