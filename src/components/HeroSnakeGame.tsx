@@ -257,20 +257,20 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
   useEffect(() => {
     const hasItems = projects.length > 0 || experiments.length > 0;
     if (hasItems && activeFoods.length === 0 && gridStateRef.current.cols > 0) {
-      foodsInitializedRef.current = true;
       const gs = gridStateRef.current;
       const all = generateRandomFoodPositions(gs.cols, gs.rows, projects, experiments, easterEggs, forbiddenZoneRef.current);
-      // Stagger: reveal 3-4 foods every 80ms
+      // Stagger: reveal 3-4 foods every 80ms. Start with placeholder so it never looks empty.
       const BATCH = 4;
       const INTERVAL = 80;
-      let i = 0;
-      const revealed: FoodItem[] = [];
+      let i = BATCH;
+      // Seed first batch immediately
+      setActiveFoods(all.slice(0, BATCH));
+      foodsInitializedRef.current = true;
       const timer = setInterval(() => {
         const batch = all.slice(i, i + BATCH);
-        revealed.push(...batch);
-        setActiveFoods([...revealed]);
+        if (batch.length === 0) { clearInterval(timer); return; }
+        setActiveFoods(prev => [...prev, ...batch]);
         i += BATCH;
-        if (i >= all.length) clearInterval(timer);
       }, INTERVAL);
       return () => clearInterval(timer);
     }
