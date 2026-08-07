@@ -253,6 +253,14 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
     return () => ro.disconnect();
   }, []);
 
+  // Regenerate foods when data arrives after initial mount
+  useEffect(() => {
+    if (foodsInitializedRef.current && activeFoods.length === 0 && (projects.length > 0 || experiments.length > 0)) {
+      const gs = gridStateRef.current;
+      setActiveFoods(generateRandomFoodPositions(gs.cols, gs.rows, projects, experiments, easterEggs, forbiddenZoneRef.current));
+    }
+  }, [projects.length, experiments.length]);
+
   const handlePointerMove = useCallback((clientX: number, clientY: number) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
