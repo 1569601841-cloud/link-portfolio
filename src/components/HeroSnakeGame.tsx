@@ -341,13 +341,14 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
   const { cols, rows, cellSize } = gridState;
   const hasData = projects.length > 0 || experiments.length > 0;
   const isAllEaten = hasData && activeFoods.length === 0;
+  const isLoading = !hasData;
 
   return (
     <section
       ref={containerRef}
       onMouseMove={onMouseMove} onTouchMove={onTouchMove}
       className={`relative w-full min-h-[calc(100vh-4rem)] transition-colors duration-500 overflow-hidden flex flex-col justify-start pt-6 sm:pt-10 lg:pt-12 px-10 sm:px-16 lg:px-24 cursor-crosshair select-none ${
-        isAllEaten ? 'bg-[#111111] text-white' : 'bg-[#F8F8F5] text-[#111111]'
+        (isLoading || isAllEaten) ? 'bg-[#111111] text-white' : 'bg-[#F8F8F5] text-[#111111]'
       }`}
     >
       {/* Grid + Snake + Foods */}
