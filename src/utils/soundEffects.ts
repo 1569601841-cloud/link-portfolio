@@ -8,10 +8,16 @@ function getCtx(): AudioContext | null {
     const AC = window.AudioContext || (window as any).webkitAudioContext;
     if (AC) audioCtx = new AC();
   }
-  if (audioCtx?.state === 'suspended') {
-    audioCtx.resume();
-  }
   return audioCtx;
+}
+
+// HTTPS pages require a user gesture to resume AudioContext.
+if (typeof window !== 'undefined') {
+  const tryResume = () => {
+    if (audioCtx?.state === 'suspended') audioCtx.resume();
+  };
+  document.addEventListener('pointerdown', tryResume, { passive: true });
+  document.addEventListener('keydown', tryResume, { passive: true });
 }
 
 export function toggleAudioMute(): boolean {
