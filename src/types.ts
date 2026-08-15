@@ -10,6 +10,13 @@ export interface ProjectMediaItem {
   caption?: string;
 }
 
+export interface PortfolioLink {
+  id: string;
+  url: string;
+  label: string;
+  image?: string;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -30,6 +37,7 @@ export interface ProjectItem {
   mediaItems?: ProjectMediaItem[];
   deliverables?: string[];
   quote?: string;
+  links?: PortfolioLink[];
 }
 
 export interface ExperimentItem {
@@ -48,6 +56,7 @@ export interface ExperimentItem {
   coverImage?: string;
   coverMediaId?: string;
   mediaItems?: ProjectMediaItem[];
+  links?: PortfolioLink[];
 }
 
 export interface BookItem {

@@ -9,7 +9,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     "quote": "“用游戏化答题消解养宠焦虑，用科学营养陪伴每一只幼猫的成长初体验。”",
     "color": "#F59E0B",
     "background": "新手养宠主往往面临信息过载、喂养知识零碎且缺乏安全感的问题，优质高端猫粮品牌需要建立专业且亲和的信任背书。",
-    "clientOrOrg": "上海安知广告 x 天然百利 Instinct",
+    "clientOrOrg": "天然百利 Instinct x 上海安知广告",
     "deliverables": [
       "“新猫入门 100 考”全套题库与科普文案",
       "交互测试 H5 视觉与逻辑原型",
@@ -50,7 +50,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     "title": "天然百利：“百利百科”品牌内容建构",
     "emoji": "📚",
     "color": "#D97706",
-    "clientOrOrg": "上海安知广告 x 天然百利 Instinct",
+    "clientOrOrg": "天然百利 Instinct x 上海安知广告",
     "quote": "“知识是最好的品牌资产，当宠主遇到难题第一个想到你，信任便水到渠成。”",
     "deliverables": [
       "“百利百科”分类体系与信息架构 (IA)",
@@ -109,7 +109,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
     "id": "sbux-merch",
     "timeframe": "2024.06 - 2024.11",
     "solution": "策划并研发“咖啡走马灯防洒垫”、“灵感帆布特饮袋”与“桌面办公小植物温室”系列外送周边。周边巧妙融合咖啡渣再生环保材质与治愈系互动设计，随专星送订单随机赠送或加购，让周边成为连接品牌与消费者办公桌的实体触点。",
-    "clientOrOrg": "上海安知广告 x 星巴克中国",
+    "clientOrOrg": "星巴克中国 x 上海安知广告",
     "tags": [
       "商业项目",
       "周边设计",
@@ -127,7 +127,7 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "用户习惯培养"
     ],
     "background": "传统满减券和优惠码玩法枯燥，无法在打工人群体中形成自发口口相传的社群社交粘性。",
-    "clientOrOrg": "上海安知广告 x 星巴克中国",
+    "clientOrOrg": "星巴克中国 x 上海安知广告",
     "deliverables": [
       "打工人情绪口令文案库 (300+ 句式)",
       "社群裂变路径与玩法手册",

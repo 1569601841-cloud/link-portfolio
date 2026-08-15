@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { CheckCircle2, Quote, Edit3, ChevronLeft, ChevronRight } from 'lucide-react';
+import { PortfolioLink } from '../types';
+import { CheckCircle2, Quote, Edit3, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 import { ProjectEditModal } from './ProjectEditModal';
 
@@ -10,11 +11,59 @@ interface ProjectModalProps {
   onTagClick: (tag: string) => void;
 }
 
+const MetaChip: React.FC<{ value: string; tip: string }> = ({ value, tip }) => (
+  <span className="relative inline-block text-[10px] font-mono italic px-2.5 py-0.5 bg-[#F5F5F0] border border-[#E5E5E0] text-gray-400 rounded-full whitespace-nowrap cursor-default transition-colors duration-150 hover:bg-[#111111] hover:text-white hover:border-[#111111] group/tip">
+    <span className="group-hover/tip:opacity-0 transition-opacity duration-150">{value}</span>
+    <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/tip:opacity-100 transition-opacity duration-150 whitespace-nowrap">{tip}</span>
+  </span>
+);
+
+const LinkButton: React.FC<{ link: PortfolioLink }> = ({ link }) => {
+  if (link.image) {
+    return (
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="relative block w-full max-w-xl mx-auto aspect-video rounded-xl overflow-hidden border border-[#E5E5E0] group shrink-0"
+      >
+        <img
+          src={link.image}
+          alt={link.label || '链接预览'}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+        />
+        <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+          <span className="w-14 h-14 bg-[#8ACE00] text-[#111111] rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <Play className="w-6 h-6 ml-0.5" fill="currentColor" />
+          </span>
+        </div>
+        {link.label && (
+          <span className="absolute bottom-3 left-3 right-3 text-xs font-mono font-bold text-white truncate">{link.label}</span>
+        )}
+      </a>
+    );
+  }
+  return (
+    <a
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 pl-1.5 pr-4 py-1.5 bg-[#111111] text-white rounded-full hover:bg-[#8ACE00] hover:text-[#111111] transition-colors group"
+    >
+      <span className="w-7 h-7 bg-[#8ACE00] text-[#111111] rounded-full flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#111111] group-hover:text-white">
+        <Play className="w-3.5 h-3.5 ml-0.5" fill="currentColor" />
+      </span>
+      <span className="text-xs font-mono font-bold">{link.label || '观看视频'}</span>
+    </a>
+  );
+};
+
 export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, onTagClick }) => {
   const { projects, experiments, isAdminMode, deleteProject, deleteExperiment } = usePortfolio();
   const [editingModalOpen, setEditingModalOpen] = useState(false);
   const [deletingConfirm, setDeletingConfirm] = useState(false);
   const [mediaIndex, setMediaIndex] = useState(0);
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
 
   if (!projectId) return null;
 
@@ -31,6 +80,11 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
       : [];
 
   const currentMedia = mediaItems[mediaIndex] || null;
+
+  // Split "CLIENT x AGENCY" for the header meta chips
+  const orgParts = (project?.clientOrOrg || '').split(' x ');
+  const clientName = orgParts[0]?.trim() || '';
+  const agencyName = orgParts[1]?.trim() || '';
 
   return (
     <>
@@ -97,29 +151,31 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
               {project ? (
                 <div>
                   {/* Header Badge & Category */}
-                  <div className="flex items-center gap-3 mb-4 pr-2">
-                    <span className="text-3xl p-2 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{project.emoji}</span>
+                  <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E5E5E0] pr-2">
+                    <span className="text-4xl p-2.5 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{project.emoji}</span>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono px-2.5 py-0.5 bg-[#111111] text-white font-bold rounded-full uppercase tracking-wider">
-                          {project.category}
-                        </span>
-                        <span className="text-xs text-gray-500 font-mono font-bold">{project.timeframe}</span>
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-black text-[#111111] mt-1 uppercase italic">
+                      <h3 className="text-xl sm:text-2xl font-black text-[#111111] uppercase">
                         {project.title}
                       </h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <MetaChip value={project.timeframe} tip="TIME" />
+                        <MetaChip value={project.category} tip="TYPE" />
+                        {agencyName ? (
+                          <>
+                            <MetaChip value={clientName} tip="CLIENT" />
+                            <MetaChip value={agencyName} tip="AGENCY" />
+                          </>
+                        ) : (
+                          clientName && <MetaChip value={clientName} tip="CLIENT / AGENCY" />
+                        )}
+                      </div>
                     </div>
                   </div>
 
-              <p className="text-xs font-mono font-bold text-gray-500 mb-6 pb-4 border-b border-[#E5E5E0]">
-                [CLIENT / ORG] {project.clientOrOrg}
-              </p>
-
               {/* Media Gallery Slot */}
               {mediaItems.length > 0 ? (
-                <div className="mb-6">
-                  <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] relative flex items-center justify-center text-gray-400 overflow-hidden group/gallery">
+                <div className="my-12">
+                  <div className="w-full aspect-[4/3] bg-white rounded-xl relative flex items-center justify-center text-gray-400 overflow-hidden group/gallery">
                     {currentMedia?.type === 'video' ? (
                       <video
                         src={currentMedia.url}
@@ -128,11 +184,20 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                         preload="metadata"
                       />
                     ) : (
-                      <img
-                        src={currentMedia?.url}
-                        alt={currentMedia?.alt || project.title}
-                        className="w-full h-full object-cover"
-                      />
+                      <>
+                        {currentMedia?.url !== loadedUrl && (
+                          <div className="absolute inset-0 bg-gray-100 animate-pulse rounded-xl flex flex-col items-center justify-center gap-2">
+                            <span className="text-4xl">{project.emoji}</span>
+                            <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest">LOADING…</span>
+                          </div>
+                        )}
+                        <img
+                          src={currentMedia?.url}
+                          alt={currentMedia?.alt || project.title}
+                          className={`w-full h-full object-contain transition-opacity duration-500 ${currentMedia?.url === loadedUrl ? 'opacity-100' : 'opacity-0'}`}
+                          onLoad={() => setLoadedUrl(currentMedia?.url || null)}
+                        />
+                      </>
                     )}
 
                     {mediaItems.length > 1 && (
@@ -159,13 +224,22 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                   </div>
                 </div>
               ) : (
-                <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] mb-6 relative flex items-center justify-center text-gray-400 overflow-hidden">
+                <div className="w-full aspect-[4/3] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] mb-6 relative flex items-center justify-center text-gray-400 overflow-hidden">
                   <div className="text-center p-4">
                     <span className="text-5xl select-none block mb-2">{project.emoji}</span>
                     <span className="text-xs font-mono text-gray-400 uppercase tracking-widest bg-white/80 px-3 py-1 rounded-full border border-[#E5E5E0]">
                       PROJECT FULL COVER / 核心视觉图位置
                     </span>
                   </div>
+                </div>
+              )}
+
+              {/* Related Links */}
+              {project.links && project.links.length > 0 && (
+                <div className="mb-12 flex flex-wrap gap-2">
+                  {project.links.map((link) => (
+                    <LinkButton key={link.id} link={link} />
+                  ))}
                 </div>
               )}
 
@@ -249,17 +323,15 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
             /* Experiment Modal View */
             <div>
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E5E5E0] pr-2">
-                <span className="text-3xl p-2 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{experiment?.emoji}</span>
+                <span className="text-4xl p-2.5 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{experiment?.emoji}</span>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono px-2.5 py-0.5 bg-[#111111] text-white font-bold rounded-full uppercase tracking-wider">
-                      {experiment?.subtitle || 'AIGC / EXPERIMENT'}
-                    </span>
-                    <span className="text-xs text-gray-500 font-mono font-bold">{experiment?.timeframe || '2026'}</span>
-                  </div>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#111111] mt-1 uppercase italic">
+                  <h3 className="text-xl sm:text-2xl font-black text-[#111111] uppercase">
                     {experiment?.title}
                   </h3>
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                    <MetaChip value={experiment?.timeframe || '2026'} tip="TIME" />
+                    <MetaChip value={experiment?.subtitle || 'AIGC / EXPERIMENT'} tip="TYPE" />
+                  </div>
                 </div>
               </div>
 
@@ -273,12 +345,25 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                 const expCurrentMedia = expMediaItems[mediaIndex] || expMediaItems[0] || null;
 
                 return expMediaItems.length > 0 && expCurrentMedia ? (
-                  <div className="mb-6">
-                    <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] relative overflow-hidden group/gallery">
+                  <div className="my-12">
+                    <div className="w-full aspect-[4/3] bg-white rounded-xl relative overflow-hidden group/gallery">
                       {expCurrentMedia.type === 'video' ? (
                         <video src={expCurrentMedia.url} controls className="w-full h-full object-cover" preload="metadata" />
                       ) : (
-                        <img src={expCurrentMedia.url} alt={expCurrentMedia.alt || experiment?.title} className="w-full h-full object-cover" />
+                        <>
+                          {expCurrentMedia.url !== loadedUrl && (
+                            <div className="absolute inset-0 bg-gray-100 animate-pulse rounded-xl flex flex-col items-center justify-center gap-2">
+                              <span className="text-4xl">{experiment?.emoji}</span>
+                              <span className="text-[10px] font-mono text-gray-400 uppercase tracking-widest">LOADING…</span>
+                            </div>
+                          )}
+                          <img
+                            src={expCurrentMedia.url}
+                            alt={expCurrentMedia.alt || experiment?.title}
+                            className={`w-full h-full object-contain transition-opacity duration-500 ${expCurrentMedia.url === loadedUrl ? 'opacity-100' : 'opacity-0'}`}
+                            onLoad={() => setLoadedUrl(expCurrentMedia.url || null)}
+                          />
+                        </>
                       )}
 
                       {expMediaItems.length > 1 && (
@@ -305,7 +390,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full aspect-[16/9] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] mb-6 relative flex items-center justify-center text-gray-400 overflow-hidden">
+                  <div className="w-full aspect-[4/3] bg-gradient-to-br from-[#F5F5F0] to-[#EAEAE0] rounded-xl border border-[#E5E5E0] mb-6 relative flex items-center justify-center text-gray-400 overflow-hidden">
                     <div className="text-center p-4">
                       <span className="text-5xl select-none block mb-2">{experiment?.emoji}</span>
                       <span className="text-xs font-mono text-gray-400 uppercase tracking-widest bg-white/80 px-3 py-1 rounded-full border border-[#E5E5E0]">
@@ -316,22 +401,18 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                 );
               })()}
 
+              {/* Related Links */}
+              {experiment?.links && experiment.links.length > 0 && (
+                <div className="mb-12 flex flex-wrap gap-2">
+                  {experiment.links.map((link) => (
+                    <LinkButton key={link.id} link={link} />
+                  ))}
+                </div>
+              )}
+
               <p className="text-xs sm:text-sm text-[#111111] leading-relaxed mb-6 bg-[#F5F5F0] p-4 rounded-xl border border-[#E5E5E0] font-medium">
                 {experiment?.description}
               </p>
-
-              <div className="mb-6">
-                <h4 className="text-xs font-mono text-[#659900] font-bold uppercase tracking-widest mb-2">
-                  ⚙️ TECH STACK / 技术栈
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {experiment?.techStack.map((t) => (
-                    <span key={t} className="px-3 py-1 bg-white text-[#111111] text-xs font-mono font-bold rounded-lg border border-[#E5E5E0]">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
 
               <div className="pt-4 border-t border-[#E5E5E0] flex flex-wrap gap-1.5">
                 {experiment?.tags.map((tag) => (

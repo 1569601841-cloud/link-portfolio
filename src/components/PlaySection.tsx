@@ -27,6 +27,15 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
   const [showIdeaManager, setShowIdeaManager] = useState(false);
   const [liked, setLiked] = useState(false);
 
+  // Preload the first gallery image on card hover so the detail modal opens instantly
+  const preloadFirstImage = (exp: ExperimentItem) => {
+    const firstImage = exp.mediaItems?.find((m) => m.type === 'image');
+    const url = firstImage?.url || exp.coverImage;
+    if (!url) return;
+    const img = new Image();
+    img.src = url;
+  };
+
   const handleSalvage = () => {
     playClickSound();
     if (ideas.length === 0) {
@@ -146,6 +155,7 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                 playClickSound();
                 onSelectExperiment(exp.id);
               }}
+              onMouseEnter={() => preloadFirstImage(exp)}
               className="group bg-white rounded-xl border border-[#E5E5E0] hover:border-[#8ACE00] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden cursor-pointer relative"
             >
               {/* Admin Mode Quick Edit Buttons */}

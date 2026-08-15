@@ -51,6 +51,15 @@ export const WorkSection: React.FC<WorkSectionProps> = ({
     }
   };
 
+  // Preload the first gallery image on card hover so the detail modal opens instantly
+  const preloadFirstImage = (project: ProjectItem) => {
+    const firstImage = project.mediaItems?.find((m) => m.type === 'image');
+    const url = firstImage?.url || project.coverImage;
+    if (!url) return;
+    const img = new Image();
+    img.src = url;
+  };
+
   return (
     <section id="work" className="w-full py-16 sm:py-24 bg-[#FAFAFA]">
       <div className="max-w-7xl mx-auto px-10 sm:px-16 lg:px-24">
@@ -104,6 +113,7 @@ export const WorkSection: React.FC<WorkSectionProps> = ({
                 playClickSound();
                 onSelectProject(project.id);
               }}
+              onMouseEnter={() => preloadFirstImage(project)}
               className="group bg-white rounded-xl border border-[#E5E5E0] hover:border-[#8ACE00] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden cursor-pointer relative"
             >
               {/* Admin Mode Quick Edit Buttons */}

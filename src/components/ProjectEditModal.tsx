@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { ProjectItem, ExperimentItem, ProjectMediaItem } from '../types';
+import { ProjectItem, ExperimentItem, ProjectMediaItem, PortfolioLink } from '../types';
 import { X, Save, Image as ImageIcon, Plus, Trash2, CheckCircle2, Upload } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 import { storage } from '../lib/firebase';
@@ -28,6 +28,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
   const [pTitle, setPTitle] = useState('');
   const [pCategory, setPCategory] = useState<'商业项目' | '学生作业'>('商业项目');
   const [pClient, setPClient] = useState('');
+  const [pAgency, setPAgency] = useState('');
   const [pTimeframe, setPTimeframe] = useState('');
   const [pEmoji, setPEmoji] = useState('☕');
   const [pSummary, setPSummary] = useState('');
@@ -49,7 +50,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
   const [eHeroTitle, setEHeroTitle] = useState('');
   const [eHeroHighlight, setEHeroHighlight] = useState('');
   const [eDescription, setEDescription] = useState('');
-  const [eTechStack, setETechStack] = useState('');
+  const [links, setLinks] = useState<PortfolioLink[]>([]);
 
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [isUploadingMedia, setIsUploadingMedia] = useState(false);
@@ -70,7 +71,8 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         // Project
         const proj = initialItem as ProjectItem;
         setPCategory(proj.category || '商业项目');
-        setPClient(proj.clientOrOrg || '');
+        setPClient((proj.clientOrOrg || '').split(' x ')[0]?.trim() || '');
+        setPAgency((proj.clientOrOrg || '').split(' x ')[1]?.trim() || '');
         setPTimeframe(proj.timeframe || '');
         setPSummary(proj.summary || '');
         setPHeroTitle(proj.heroTitle || '');
@@ -89,6 +91,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
               ? [{ id: `media-${Date.now()}`, type: 'image', url: proj.coverImage, alt: proj.title }]
               : []
         );
+        setLinks(proj.links && proj.links.length > 0 ? proj.links : []);
       } else {
         // Experiment
         const exp = initialItem as ExperimentItem;
@@ -97,7 +100,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         setEHeroTitle(exp.heroTitle || '');
         setEHeroHighlight(exp.heroHighlight || '');
         setEDescription(exp.description || '');
-        setETechStack(exp.techStack ? exp.techStack.join(', ') : '');
         setPCoverImage(exp.coverImage || '');
         setPCoverMediaId(exp.coverMediaId || '');
         setPMediaItems(
@@ -107,6 +109,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
               ? [{ id: `media-${Date.now()}`, type: 'image', url: exp.coverImage, alt: exp.title }]
               : []
         );
+        setLinks(exp.links && exp.links.length > 0 ? exp.links : []);
       }
     } else {
       // New Item
@@ -115,6 +118,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       setPTitle('');
       setPCategory('商业项目');
       setPClient('');
+      setPAgency('');
       setPTimeframe('2026');
       setPEmoji(editType === 'project' ? '🚀' : '🧪');
       setPSummary('');
@@ -134,7 +138,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       setEHeroTitle('');
       setEHeroHighlight('');
       setEDescription('');
-      setETechStack('React, Gemini API, Tailwind');
+      setLinks([]);
     }
   }, [initialItem, editType, isOpen]);
 
@@ -276,6 +280,40 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
     });
   };
 
+  const addLink = () => {
+    setLinks((prev) => [...prev, { id: `link-${Date.now()}`, url: '', label: '' }]);
+  };
+
+  const updateLink = (id: string, field: 'url' | 'label' | 'image', value: string) => {
+    setLinks((prev) => prev.map((l) => (l.id === id ? { ...l, [field]: value } : l)));
+  };
+
+  const removeLink = (id: string) => {
+    setLinks((prev) => prev.filter((l) => l.id !== id));
+  };
+
+  const handleLinkImageUpload = async (linkId: string, file: File) => {
+    if (!file) return;
+    if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
+      setUploadError('背景图过大，单张最大支持 5MB。请先压缩后再上传。');
+      return;
+    }
+    setIsUploadingMedia(true);
+    setUploadError('');
+    try {
+      const filePath = `projects/${pId || 'temp'}/links/${Date.now()}-${file.name}`;
+      const fileRef = ref(storage, filePath);
+      await uploadBytesResumable(fileRef, file);
+      const downloadUrl = await getDownloadURL(fileRef);
+      updateLink(linkId, 'image', downloadUrl);
+    } catch (err) {
+      console.error('[Upload] Link background image failed:', err);
+      setUploadError('背景图上传失败，请检查网络后重试');
+    } finally {
+      setIsUploadingMedia(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     playClickSound();
@@ -291,7 +329,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         id: pId || `proj-${Date.now()}`,
         title: pTitle || '未命名项目',
         category: pCategory,
-        clientOrOrg: pClient || 'Link Studio',
+        clientOrOrg: [pClient.trim(), pAgency.trim()].filter(Boolean).join(' x ') || 'Link Studio',
         timeframe: pTimeframe || '2026',
         tags: tagArray.length > 0 ? tagArray : ['商业项目'],
         emoji: pEmoji || '☕',
@@ -307,6 +345,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         coverImage: pCoverImage || pMediaItems.find((item) => item.type === 'image')?.url || '',
         coverMediaId: pCoverMediaId || pMediaItems[0]?.id || undefined,
         mediaItems: pMediaItems,
+        links: links.filter((l) => l.url.trim() !== ''),
       };
       ok = await saveProject(projectData);
     } else {
@@ -320,14 +359,12 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         tags: tagArray.length > 0 ? tagArray : ['AIGC实验'],
         description: eDescription || '实验描述...',
         emoji: pEmoji || '🧪',
-        techStack: eTechStack
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean),
+        techStack: [],
         demoType: 'voice_purifier',
         coverImage: pCoverImage || pMediaItems.find((item) => item.type === 'image')?.url || '',
         coverMediaId: pCoverMediaId || pMediaItems[0]?.id || undefined,
         mediaItems: pMediaItems,
+        links: links.filter((l) => l.url.trim() !== ''),
       };
       ok = await saveExperiment(expData);
     }
@@ -422,12 +459,12 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
               </div>
             </div>
 
-            {/* Type & Client/Org */}
+            {/* Type & Client/Agency */}
             {editType === 'project' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1">
-                    分类 Category
+                    类型 Type
                   </label>
                   <select
                     value={pCategory}
@@ -441,13 +478,26 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
 
                 <div>
                   <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1">
-                    客户 / 机构 Client/Org
+                    客户 Client（品牌方）
                   </label>
                   <input
                     type="text"
                     value={pClient}
                     onChange={(e) => setPClient(e.target.value)}
-                    placeholder="如: 上海安知广告 x 星巴克"
+                    placeholder="如: 星巴克中国"
+                    className="w-full px-3 py-2 bg-[#F5F5F0] border border-[#E5E5E0] rounded-lg text-sm outline-hidden focus:border-[#8ACE00]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1">
+                    广告公司 Agency
+                  </label>
+                  <input
+                    type="text"
+                    value={pAgency}
+                    onChange={(e) => setPAgency(e.target.value)}
+                    placeholder="如: 上海安知广告"
                     className="w-full px-3 py-2 bg-[#F5F5F0] border border-[#E5E5E0] rounded-lg text-sm outline-hidden focus:border-[#8ACE00]"
                   />
                 </div>
@@ -466,7 +516,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1">
                     时间 Timeframe
@@ -489,18 +539,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
                     value={eSubtitle}
                     onChange={(e) => setESubtitle(e.target.value)}
                     placeholder="如: 语气净化器"
-                    className="w-full px-3 py-2 bg-[#F5F5F0] border border-[#E5E5E0] rounded-lg text-sm outline-hidden focus:border-[#8ACE00]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1">
-                    技术栈 Tech Stack
-                  </label>
-                  <input
-                    type="text"
-                    value={eTechStack}
-                    onChange={(e) => setETechStack(e.target.value)}
-                    placeholder="用逗号隔开: React, Gemini, WebAudio"
                     className="w-full px-3 py-2 bg-[#F5F5F0] border border-[#E5E5E0] rounded-lg text-sm outline-hidden focus:border-[#8ACE00]"
                   />
                 </div>
@@ -611,6 +649,82 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
                     </div>
                   ))}
                 </div>
+              )}
+            </div>
+
+            {/* Related Links */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-mono font-bold text-gray-700 uppercase">
+                  相关链接 Links（备注说明这个链接是什么）
+                </label>
+                <button
+                  type="button"
+                  onClick={addLink}
+                  className="text-xs font-mono text-[#659900] hover:underline flex items-center gap-1"
+                >
+                  <Plus className="w-3 h-3" /> 增加链接
+                </button>
+              </div>
+              {links.map((link) => (
+                <div key={link.id} className="p-2 rounded-lg border border-[#E5E5E0] bg-[#F9F9F6] space-y-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={link.url}
+                      onChange={(e) => updateLink(link.id, 'url', e.target.value)}
+                      placeholder="https://..."
+                      className="flex-1 px-3 py-2 bg-white border border-[#E5E5E0] rounded-lg text-sm outline-hidden focus:border-[#8ACE00]"
+                    />
+                    <input
+                      type="text"
+                      value={link.label}
+                      onChange={(e) => updateLink(link.id, 'label', e.target.value)}
+                      placeholder="备注：这是什么链接"
+                      className="flex-1 px-3 py-2 bg-white border border-[#E5E5E0] rounded-lg text-sm outline-hidden focus:border-[#8ACE00]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeLink(link.id)}
+                      className="p-2 text-gray-400 hover:text-red-500 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {link.image ? (
+                      <img src={link.image} alt="" className="w-14 h-10 rounded-md object-cover border border-[#E5E5E0] shrink-0 bg-white" />
+                    ) : (
+                      <span className="w-14 h-10 rounded-md border border-dashed border-[#E5E5E0] flex items-center justify-center text-[10px] font-mono text-gray-400 shrink-0">无图</span>
+                    )}
+                    <label className="cursor-pointer px-2.5 py-1.5 bg-white hover:bg-[#F5F5F0] border border-[#E5E5E0] rounded-md text-[10px] font-mono font-bold text-[#111111] inline-flex items-center gap-1 transition-colors">
+                      <Upload className="w-3 h-3 text-[#8ACE00]" />
+                      <span>{isUploadingMedia ? '上传中…' : link.image ? '更换背景图' : '上传背景图（视频截图）'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleLinkImageUpload(link.id, file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {link.image && (
+                      <button
+                        type="button"
+                        onClick={() => updateLink(link.id, 'image', '')}
+                        className="text-[10px] font-mono text-red-500 hover:underline"
+                      >
+                        移除
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+              {links.length === 0 && (
+                <p className="text-[11px] text-gray-400 font-mono">暂无链接，点击上方「增加链接」添加。</p>
               )}
             </div>
 
