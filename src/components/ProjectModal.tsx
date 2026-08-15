@@ -73,11 +73,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
 
   if (!project && !experiment) return null;
 
-  const mediaItems = project?.mediaItems && project.mediaItems.length > 0
-    ? project.mediaItems
-    : project?.coverImage
-      ? [{ id: 'legacy-cover', type: 'image' as const, url: project.coverImage, alt: project.title }]
-      : [];
+  const mediaItems = project?.mediaItems || [];
 
   const currentMedia = mediaItems[mediaIndex] || null;
 
@@ -94,7 +90,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
       >
         {/* Outer wrapper: keeps exit button fixed outside on the right while modal card contents scroll */}
         <div
-          className="relative max-w-3xl w-full max-h-[88vh] flex flex-col animate-scale-up"
+          className="relative max-w-4xl w-full max-h-[88vh] flex flex-col animate-scale-up"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Top/Right External Actions (Fixed outside the card on the right on desktop with 90px gap, top-right on mobile) */}
@@ -337,11 +333,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
 
               {/* Experiment Media Gallery */}
               {(() => {
-                const expMediaItems = experiment?.mediaItems && experiment.mediaItems.length > 0
-                  ? experiment.mediaItems
-                  : experiment?.coverImage
-                    ? [{ id: 'legacy-cover', type: 'image' as const, url: experiment.coverImage, alt: experiment.title }]
-                    : [];
+                const expMediaItems = experiment?.mediaItems || [];
                 const expCurrentMedia = expMediaItems[mediaIndex] || expMediaItems[0] || null;
 
                 return expMediaItems.length > 0 && expCurrentMedia ? (

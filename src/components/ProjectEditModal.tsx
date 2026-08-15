@@ -42,7 +42,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
   const [pTags, setPTags] = useState('');
   const [pCoverImage, setPCoverImage] = useState('');
   const [pMediaItems, setPMediaItems] = useState<ProjectMediaItem[]>([]);
-  const [pCoverMediaId, setPCoverMediaId] = useState('');
 
   // Experiment Form State
   const [eSubtitle, setESubtitle] = useState('');
@@ -83,14 +82,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         setPDeliverables(proj.deliverables && proj.deliverables.length > 0 ? proj.deliverables : ['']);
         setPQuote(proj.quote || '');
         setPCoverImage(proj.coverImage || '');
-        setPCoverMediaId(proj.coverMediaId || '');
-        setPMediaItems(
-          proj.mediaItems && proj.mediaItems.length > 0
-            ? proj.mediaItems
-            : proj.coverImage
-              ? [{ id: `media-${Date.now()}`, type: 'image', url: proj.coverImage, alt: proj.title }]
-              : []
-        );
+        setPMediaItems(proj.mediaItems || []);
         setLinks(proj.links && proj.links.length > 0 ? proj.links : []);
       } else {
         // Experiment
@@ -101,14 +93,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         setEHeroHighlight(exp.heroHighlight || '');
         setEDescription(exp.description || '');
         setPCoverImage(exp.coverImage || '');
-        setPCoverMediaId(exp.coverMediaId || '');
-        setPMediaItems(
-          exp.mediaItems && exp.mediaItems.length > 0
-            ? exp.mediaItems
-            : exp.coverImage
-              ? [{ id: `media-${Date.now()}`, type: 'image', url: exp.coverImage, alt: exp.title }]
-              : []
-        );
+        setPMediaItems(exp.mediaItems || []);
         setLinks(exp.links && exp.links.length > 0 ? exp.links : []);
       }
     } else {
@@ -131,7 +116,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       setPQuote('');
       setPTags('商业策划, 品牌营销');
       setPCoverImage('');
-      setPCoverMediaId('');
       setPMediaItems([]);
       setESubtitle('AIGC 实验原型');
       setETimeframe('2026');
@@ -212,9 +196,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
 
       if (uploadedItems.length > 0) {
         setPMediaItems((prev) => [...prev, ...uploadedItems]);
-        const firstItem = uploadedItems[0];
-        setPCoverMediaId(firstItem.id);
-        setPCoverImage(firstItem.url);
       }
     } catch (error) {
       console.error('[Upload] Failed:', error);
@@ -250,24 +231,35 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
     };
 
     setPMediaItems((prev) => [...prev, newItem]);
-    setPCoverMediaId(newItem.id);
-    if (!isVideo) setPCoverImage(url);
     setMediaUrlInput('');
     setMediaUrlError('');
   };
 
   const removeMediaItem = (id: string) => {
     setPMediaItems((prev) => prev.filter((item) => item.id !== id));
-    if (pCoverMediaId === id) {
-      setPCoverMediaId('');
-      const remaining = pMediaItems.filter((item) => item.id !== id);
-      if (remaining.length > 0) {
-        const nextCover = remaining[0];
-        setPCoverMediaId(nextCover.id);
-        setPCoverImage(nextCover.type === 'image' ? nextCover.url : '');
-      } else {
-        setPCoverImage('');
-      }
+  };
+
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_IMAGE_UPLOAD_SIZE) {
+      setUploadError('封面过大，单张最大支持 5MB。请先压缩后再上传。');
+      return;
+    }
+    setIsUploadingMedia(true);
+    setUploadError('');
+    try {
+      const filePath = `projects/${pId || 'temp'}/cover/${Date.now()}-${file.name}`;
+      const fileRef = ref(storage, filePath);
+      await uploadBytesResumable(fileRef, file);
+      const downloadUrl = await getDownloadURL(fileRef);
+      setPCoverImage(downloadUrl);
+    } catch (err) {
+      console.error('[Upload] Cover image failed:', err);
+      setUploadError('封面上传失败，请检查网络后重试');
+    } finally {
+      setIsUploadingMedia(false);
+      e.target.value = '';
     }
   };
 
@@ -342,8 +334,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         impact: pImpact.filter((i) => i.trim() !== ''),
         deliverables: pDeliverables.filter((d) => d.trim() !== ''),
         quote: pQuote,
-        coverImage: pCoverImage || pMediaItems.find((item) => item.type === 'image')?.url || '',
-        coverMediaId: pCoverMediaId || pMediaItems[0]?.id || undefined,
+        coverImage: pCoverImage || '',
         mediaItems: pMediaItems,
         links: links.filter((l) => l.url.trim() !== ''),
       };
@@ -361,8 +352,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         emoji: pEmoji || '🧪',
         techStack: [],
         demoType: 'voice_purifier',
-        coverImage: pCoverImage || pMediaItems.find((item) => item.type === 'image')?.url || '',
-        coverMediaId: pCoverMediaId || pMediaItems[0]?.id || undefined,
+        coverImage: pCoverImage || '',
         mediaItems: pMediaItems,
         links: links.filter((l) => l.url.trim() !== ''),
       };
@@ -545,10 +535,43 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
               </div>
             )}
 
+            {/* Cover Image Upload */}
+            <div className="space-y-2">
+              <label className="block text-xs font-mono font-bold text-gray-700 uppercase">
+                封面图 Cover（独立于内页展示图，不填则默认用第一张内页图）
+              </label>
+              <div className="flex items-center gap-3">
+                {pCoverImage ? (
+                  <img src={pCoverImage} alt="封面" className="w-24 h-16 rounded-lg object-cover border border-[#E5E5E0] bg-white" />
+                ) : (
+                  <span className="w-24 h-16 rounded-lg border border-dashed border-[#E5E5E0] flex items-center justify-center text-[10px] font-mono text-gray-400">无封面</span>
+                )}
+                <label className="cursor-pointer px-3 py-2 bg-[#F5F5F0] hover:bg-[#E5E5E0] text-[#111111] font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 border border-[#E5E5E0]">
+                  <Upload className="w-4 h-4 text-[#8ACE00]" />
+                  <span>{isUploadingMedia ? '上传中…' : pCoverImage ? '更换封面' : '上传封面'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCoverUpload}
+                    className="hidden"
+                  />
+                </label>
+                {pCoverImage && (
+                  <button
+                    type="button"
+                    onClick={() => setPCoverImage('')}
+                    className="text-[10px] font-mono text-red-500 hover:underline"
+                  >
+                    移除封面
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* Media Upload / URL */}
             <div className="space-y-3">
               <label className="block text-xs font-mono font-bold text-gray-700 uppercase">
-                多媒体展示 Media Gallery（支持图片/视频，支持设为封面并手动排序）
+                内页展示图 Media Gallery（支持图片/视频，可手动排序）
               </label>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -615,16 +638,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
                         {item.type === 'video' ? 'VIDEO' : 'IMAGE'}
                       </span>
                       <span className="flex-1 text-xs text-[#111111] truncate">{item.url}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPCoverMediaId(item.id);
-                          setPCoverImage(item.type === 'image' ? item.url : '');
-                        }}
-                        className={`px-2 py-1 text-[10px] font-mono font-bold rounded-md ${pCoverMediaId === item.id ? 'bg-[#8ACE00] text-[#111111]' : 'bg-white text-[#111111] border border-[#E5E5E0]'}`}
-                      >
-                        {pCoverMediaId === item.id ? '封面' : '设为封面'}
-                      </button>
                       <button
                         type="button"
                         onClick={() => moveMediaItem(index, Math.max(0, index - 1))}

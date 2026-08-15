@@ -149,7 +149,15 @@ export const WorkSection: React.FC<WorkSectionProps> = ({
                   </span>
                 </div>
                 {/* Cover image on top, fades in when loaded */}
-                {project.mediaItems && project.mediaItems.length > 0 ? (
+                {project.coverImage ? (
+                  <img
+                    src={project.coverImage}
+                    alt={project.title}
+                    className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    style={{ opacity: 0, transition: 'opacity 0.3s ease' }}
+                    onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
+                  />
+                ) : project.mediaItems && project.mediaItems.length > 0 ? (
                   project.mediaItems[0].type === 'video' ? (
                     <video
                       src={project.mediaItems[0].url}
@@ -165,14 +173,6 @@ export const WorkSection: React.FC<WorkSectionProps> = ({
                       onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
                     />
                   )
-                ) : project.coverImage ? (
-                  <img
-                    src={project.coverImage}
-                    alt={project.title}
-                    className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    style={{ opacity: 0, transition: 'opacity 0.3s ease' }}
-                    onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
-                  />
                 ) : null}
               </div>
 

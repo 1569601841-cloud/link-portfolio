@@ -191,7 +191,15 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                   </span>
                 </div>
                 {/* Cover image on top, fades in when loaded */}
-                {exp.mediaItems && exp.mediaItems.length > 0 ? (
+                {exp.coverImage ? (
+                  <img
+                    src={exp.coverImage}
+                    alt={exp.title}
+                    className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    style={{ opacity: 0, transition: 'opacity 0.3s ease' }}
+                    onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
+                  />
+                ) : exp.mediaItems && exp.mediaItems.length > 0 ? (
                   exp.mediaItems[0].type === 'video' ? (
                     <video
                       src={exp.mediaItems[0].url}
@@ -207,14 +215,6 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                       onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
                     />
                   )
-                ) : exp.coverImage ? (
-                  <img
-                    src={exp.coverImage}
-                    alt={exp.title}
-                    className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    style={{ opacity: 0, transition: 'opacity 0.3s ease' }}
-                    onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
-                  />
                 ) : null}
               </div>
 
