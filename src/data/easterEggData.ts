@@ -2,31 +2,38 @@ import { EasterEggItem } from '../types';
 
 export const INITIAL_EASTER_EGGS: EasterEggItem[] = [
   {
-    "id": "easter-egg-snake",
-    "emoji": "🐍",
+    "title": "我的“人生之书”是？",
+    "emoji": "📚",
+    "id": "easter-egg-1786186527669",
     "category": "EASTER EGG",
-    "highlight": "林克檑出生于2001年7月17日，蛇年",
-    "title": "彩蛋：生辰"
+    "highlight": "史铁生《病隙碎笔》"
   },
   {
+    "id": "easter-egg-snake",
+    "category": "EASTER EGG",
+    "highlight": "2001年 属蛇",
+    "title": "我出生于哪一年？",
+    "emoji": "🐍"
+  },
+  {
+    "highlight": "ISFP（有时也INFP）",
     "category": "EASTER EGG",
     "id": "easter-egg-isfp",
-    "emoji": "🎨",
-    "highlight": "林克檑是 ISFP 人格",
-    "title": "彩蛋：MBTI"
+    "emoji": "🔮",
+    "title": "我的MBTI是什么？"
   },
   {
-    "emoji": "📍",
+    "highlight": "浙江人 温州人 平阳人",
     "category": "EASTER EGG",
-    "highlight": "林克檑是浙江温州人",
-    "title": "彩蛋：籍贯",
-    "id": "easter-egg-wenzhou"
+    "title": "我是哪里人？",
+    "id": "easter-egg-wenzhou",
+    "emoji": "📍"
   },
   {
-    "highlight": "林克檑最喜欢的歌手是苏运莹和陈粒",
-    "title": "彩蛋：歌手",
-    "category": "EASTER EGG",
+    "highlight": "苏运莹和陈粒",
     "id": "easter-egg-singers",
-    "emoji": "🎧"
+    "title": "我最喜欢的歌手是？",
+    "emoji": "🎧",
+    "category": "EASTER EGG"
   }
 ];

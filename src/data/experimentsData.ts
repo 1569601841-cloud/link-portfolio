@@ -2,88 +2,111 @@ import { ExperimentItem } from '../types';
 
 export const EXPERIMENTS_DATA: ExperimentItem[] = [
   {
+    "mediaItems": [],
+    "demoType": "voice_purifier",
     "tags": [
       "旅行摄影",
       "生活观察",
       "灵感库"
     ],
-    "id": "city-lens",
+    "coverImage": "",
+    "emoji": "📷",
+    "description": "x x x",
+    "title": "xxx",
     "techStack": [
       "Fujifilm X100V",
       "Lightroom",
       "Street Photography"
     ],
-    "demoType": "voice_purifier",
-    "mediaItems": [],
-    "subtitle": "摄影",
-    "title": "摄影与灵感捕捉：城市缝隙的光影",
-    "description": "良好的服务设计来自于对生活的敏锐观察。通过镜头记录上海安福路、珠海情侣路、兰州黄河边的空间流动与人物细节，积累真实生活图景。",
-    "coverImage": "",
-    "emoji": "📷",
+    "subtitle": "人像摄影",
+    "id": "city-lens",
     "timeframe": "2024.03"
   },
   {
     "demoType": "voice_purifier",
-    "tags": [
-      "板绘条漫",
-      "日常碎碎念",
-      "插画"
-    ],
-    "coverImage": "",
     "id": "midnight-island",
-    "timeframe": "2024.06 - 至今",
+    "heroHighlight": "躲在了今天与明天之间的孤岛",
+    "heroTitle": "零点后还没睡的人？",
     "techStack": [
       "Procreate",
       "iPad Draw",
       "Digital Comic"
     ],
-    "title": "条漫与视觉小品：《零点后的孤岛》",
-    "mediaItems": [],
+    "timeframe": "2024.06 ",
+    "title": "零点后的孤岛",
     "emoji": "🎨",
-    "subtitle": "条漫",
-    "description": "在深夜零点后的城市角落，每个人都是一座独立的小岛。《零点后的孤岛》用简洁利落的线条与幽默无厘头的独白，记录关于打工人咖啡续命、AIGC 编程奇遇、灵感断电等日常瞬间。"
-  },
-  {
-    "demoType": "voice_purifier",
-    "id": "shatter-reconstruct",
-    "techStack": [
-      "Interactive Canvas",
-      "SVG Mesh",
-      "Kintsugi Art"
-    ],
+    "description": "在深夜零点后的城市角落，每个人都是一座独立的小岛。《零点后的孤岛》用简洁利落的线条与幽默无厘头的独白，记录关于打工人咖啡续命、AIGC 编程奇遇、灵感断电等日常瞬间。",
     "mediaItems": [],
     "tags": [
-      "装置创意",
-      "概念设计",
-      "推翻重构"
+      "板绘条漫",
+      "日常碎碎念",
+      "插画"
     ],
-    "timeframe": "2025.11 - 2026.01",
-    "coverImage": "",
-    "title": "“破罐子破摔”（创意解构实验）",
-    "subtitle": "P5.JS",
-    "emoji": "🏺",
-    "description": "当现实遇到瓶颈，有时“摔碎”才是创意的第一步。基于金缮（Kintsugi）哲学与解构主义，尝试将摔碎的陶罐碎片重新拼接成具备全新功能的植物花器与灯饰，探索“裂痕即是光照进来的地方”。"
+    "subtitle": "手绘条漫",
+    "coverImage": ""
   },
   {
-    "title": "“净化器”（Voice Purifier）",
-    "mediaItems": [],
+    "techStack": [],
+    "heroTitle": "破罐子怎么摔？",
+    "timeframe": "2026.07",
+    "links": [
+      {
+        "id": "link-1786807098377",
+        "label": "点击Po一下",
+        "image": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0424314830.firebasestorage.app/o/projects%2Fshatter-reconstruct%2Flinks%2F1786807210688-HapiGo_2026-08-15_14.19.53.png?alt=media&token=8d329ea7-a6b6-4e75-adc0-8c99ec894839",
+        "url": "https://editor.p5js.org/1569601841/full/53K_ht2JE"
+      }
+    ],
+    "coverImage": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0424314830.firebasestorage.app/o/projects%2Fshatter-reconstruct%2F1786803603185-HapiGo_2026-08-15_14.19.53.png?alt=media&token=c013d0fd-e502-4a4b-9554-4cc749bbc2c1",
+    "description": "随机生成的容器，可能是期待、希望的容器，也可能是焦虑、不安的容器。",
+    "mediaItems": [
+      {
+        "url": "https://i.imgs.ovh/2026/08/15/c6f02c4c55c5ee44350d5294febad160.png",
+        "type": "image",
+        "id": "media-1786807058474-yjhssr",
+        "alt": "破罐子Po摔"
+      },
+      {
+        "type": "image",
+        "url": "https://i.imgs.ovh/2026/08/15/8bb2e0dadfd2f3d64f2790cc30b4ec80.png",
+        "id": "media-1786807063902-bljkg2",
+        "alt": "破罐子Po摔"
+      }
+    ],
+    "subtitle": "数字艺术",
     "demoType": "voice_purifier",
+    "tags": [
+      "数字艺术",
+      "概念设计",
+      "P5.JS"
+    ],
+    "heroHighlight": "Pong的一声摔碎它！",
+    "id": "shatter-reconstruct",
+    "emoji": "🏺",
+    "title": "破罐子Po摔"
+  },
+  {
     "tags": [
       "AIGC原型",
       "SpeculativeDesign",
       "Streamlit"
     ],
+    "demoType": "voice_purifier",
+    "description": "一个监听家庭环境语音并实时“净化”负面语言、情绪摩擦的 AI 思辨概念装置与代码原型。当人们情绪失控吐出伤人言语时，净化器会捕捉音轨并实时转译为温暖诗意的回应。",
+    "subtitle": "互动装置",
+    "timeframe": "2025.09 - 2025.12",
+    "mediaItems": [],
+    "heroHighlight": "吸入恶意 释放善意",
+    "heroTitle": "一台处理语言污染的机器？",
+    "coverImage": "",
+    "emoji": "🌬️",
     "techStack": [
       "Python",
       "Streamlit",
       "Gemini API",
       "Web Audio"
     ],
-    "emoji": "🎙️",
-    "timeframe": "2025.09 - 2025.12",
-    "description": "一个监听家庭环境语音并实时“净化”负面语言、情绪摩擦的 AI 思辨概念装置与代码原型。当人们情绪失控吐出伤人言语时，净化器会捕捉音轨并实时转译为温暖诗意的回应。",
-    "coverImage": "",
-    "subtitle": "AI装置",
+    "title": "净话器",
     "id": "voice-purifier"
   }
 ];

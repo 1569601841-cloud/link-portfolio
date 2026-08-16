@@ -8,9 +8,10 @@ import { MindQuestion } from '../types';
 
 interface MindSectionProps {
   onTagClick: (tag: string) => void;
+  mindUnlocked: boolean;
 }
 
-export const MindSection: React.FC<MindSectionProps> = ({ onTagClick }) => {
+export const MindSection: React.FC<MindSectionProps> = ({ onTagClick, mindUnlocked }) => {
   const {
     readingList,
     miniEssays,
@@ -102,6 +103,32 @@ export const MindSection: React.FC<MindSectionProps> = ({ onTagClick }) => {
       await deleteQuestion(qId);
     }
   };
+
+  if (!mindUnlocked) {
+    return (
+      <section id="mind" className="w-full py-16 sm:py-24 bg-[#FAFAFA]">
+        <div className="max-w-7xl mx-auto px-10 sm:px-16 lg:px-24">
+          <div className="mb-12 pb-6 border-b border-[#E5E5E0]">
+            <h2 className="text-3xl sm:text-5xl font-black text-[#111111] tracking-tighter uppercase italic group/title cursor-default">
+              MIND{' '}
+              <span className="text-gray-400 font-serif not-italic text-lg sm:text-2xl inline-block overflow-hidden max-w-0 group-hover/title:max-w-xs transition-[max-width] duration-500 ease-out whitespace-nowrap align-bottom">
+                所思、所见、所得
+              </span>
+            </h2>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#111111] text-white rounded-full font-mono text-xs font-bold uppercase tracking-widest mt-2">
+              <Brain className="w-3.5 h-3.5 text-[#8ACE00]" />
+              <span>03 / HIDDEN ZONE</span>
+            </div>
+          </div>
+          <div className="flex flex-col items-center justify-center py-24 text-center space-y-4">
+            <span className="text-5xl">🚧</span>
+            <p className="text-lg font-mono font-bold text-[#111111] uppercase tracking-widest">UNDER CONSTRUCTION</p>
+            <p className="text-sm text-gray-500 font-sans">这个区域还在装修中，尚未开放…</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="mind" className="w-full py-16 sm:py-24 bg-[#FAFAFA]">

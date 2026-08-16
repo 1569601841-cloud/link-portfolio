@@ -150,7 +150,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                   <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E5E5E0] pr-2">
                     <span className="text-4xl p-2.5 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{project.emoji}</span>
                     <div>
-                      <h3 className="text-xl sm:text-2xl font-black text-[#111111] uppercase">
+                      <h3 className="text-xl sm:text-2xl font-normal text-[#111111] uppercase">
                         {project.title}
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 mt-1.5">
@@ -321,7 +321,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
               <div className="flex items-center gap-3 mb-6 pb-4 border-b border-[#E5E5E0] pr-2">
                 <span className="text-4xl p-2.5 bg-[#F5F5F0] rounded-xl border border-[#E5E5E0]">{experiment?.emoji}</span>
                 <div>
-                  <h3 className="text-xl sm:text-2xl font-black text-[#111111] uppercase">
+                  <h3 className="text-xl sm:text-2xl font-normal text-[#111111] uppercase">
                     {experiment?.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2 mt-1.5">

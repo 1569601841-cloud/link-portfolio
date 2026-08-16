@@ -39,47 +39,39 @@ const DEFAULT_BRAIN_NODES: BrainNode[] = [
 const DEFAULT_QUESTIONS: MindQuestion[] = [
   {
     "category": "AIGC 与未来设计",
+    "id": "q-1",
+    "question": "AI 会让未来的人类更有创意，还是会让人类的思维退化？",
     "comments": [
       {
         "content": "我认为 AI 会极大地降低试错成本，让不擅长画图的人也能表达思想，创意总量会爆发，但精品鉴赏力变难了！",
+        "author": "极客设计迷",
         "createdAt": "2026.08.02 10:15",
-        "id": "c-1",
-        "author": "极客设计迷"
+        "id": "c-1"
       },
       {
         "content": "这就是我做 Vibe Coding 的灵感来源——把技术门槛抹平后，剩下的就是对商业痛点和人性洞察的极度考验。",
-        "createdAt": "2026.08.02 11:00",
+        "author": "Link",
         "id": "c-2",
-        "author": "Link"
+        "createdAt": "2026.08.02 11:00"
       }
     ],
-    "description": "当生成式 AI 能在几秒钟内完成 50 个创意方案，设计师的核心竞争力是提问与鉴赏力，还是深度的动手构建能力？",
-    "question": "AI 会让未来的人类更有创意，还是会让人类的思维退化？",
     "createdAt": "2026.08.01",
-    "id": "q-1"
+    "description": "当生成式 AI 能在几秒钟内完成 50 个创意方案，设计师的核心竞争力是提问与鉴赏力，还是深度的动手构建能力？"
   },
   {
-    "comments": [
-      {
-        "id": "c-3",
-        "createdAt": "2026.08.04 15:20",
-        "author": "社群运营官",
-        "content": "标准线决定底线，洞察力决定上限！满分服务都是在标准流程之外给用户的额外惊喜。"
-      }
-    ],
+    "description": "一般来说体验设计往往会被认为是用户体验，是关于交互的体验，但……",
     "category": "服务设计哲学",
     "createdAt": "2026.08.03",
-    "description": "在许多商业触点中，标准化 SOP 往往显得冰冷，而有温度的服务往往来自对小概率情绪的特别回应。",
     "id": "q-2",
-    "question": "服务设计的核心，到底在于规范流程标准，还是在于洞察人性幽微？"
-  },
-  {
-    "description": "许多传统 Portfolio 只展示完美的终局 GIF 和 PPT 图纸，而我更希望展示迭代过程、思维火花以及未完成的灵感节点。",
-    "comments": [],
-    "category": "作品集思考",
-    "id": "q-3",
-    "createdAt": "2026.08.05",
-    "question": "个人作品集应该像一张高冷的名片，还是像一座可以互动的思想博览会？"
+    "question": "服务设计还是体验设计",
+    "comments": [
+      {
+        "author": "社群运营官",
+        "id": "c-3",
+        "createdAt": "2026.08.04 15:20",
+        "content": "标准线决定底线，洞察力决定上限！满分服务都是在标准流程之外给用户的额外惊喜。"
+      }
+    ]
   }
 ];
 
@@ -130,27 +122,35 @@ const PortfolioContext = createContext<PortfolioContextType | undefined>(undefin
 const INITIAL_IDEAS: IdeaItem[] = [
   {
     "createdAt": "2026.08.01",
+    "id": "idea-1",
+    "isFromAdmin": true,
     "content": "在键盘里钓鱼",
     "likes": 0,
-    "isFromAdmin": true,
-    "author": "Link",
-    "id": "idea-1"
+    "author": "Link"
   },
   {
-    "author": "匿名灵感",
-    "createdAt": "2026.08.07",
     "id": "idea-1786107315142",
     "content": "哈哈哈哈哈哈哈",
+    "createdAt": "2026.08.07",
     "likes": 1,
-    "isFromAdmin": false
+    "isFromAdmin": false,
+    "author": "匿名灵感"
   },
   {
-    "author": "Link",
+    "isFromAdmin": false,
+    "id": "idea-1786801475482",
+    "content": "记录自己所有的尴尬时刻",
+    "likes": 0,
+    "author": "匿名灵感",
+    "createdAt": "2026.08.15"
+  },
+  {
+    "likes": 0,
     "id": "idea-2",
     "content": "人生老虎机",
-    "createdAt": "2026.08.02",
-    "likes": 0,
-    "isFromAdmin": true
+    "author": "Link",
+    "isFromAdmin": true,
+    "createdAt": "2026.08.02"
   }
 ];
 
