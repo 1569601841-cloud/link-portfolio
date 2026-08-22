@@ -26,7 +26,7 @@ export const Footer: React.FC = () => {
                 <span className="text-white">ELEI</span>
               </span>
             </div>
-            <p className="text-sm font-serif italic text-gray-400">
+            <p className="text-sm font-mono font-bold text-gray-400">
               Linking Ideas, Feeding Curiosity.
             </p>
           </div>

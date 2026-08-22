@@ -390,7 +390,7 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
 
           {/* Slogan */}
           <div className={`py-2.5 px-4 border-y border-r border-[#E5E5E0] border-l-4 border-l-[#8ACE00] w-fit backdrop-blur-md rounded-r-md transition-all shadow-xs ${isAllEaten ? 'bg-white/10 text-white border-white/20 border-l-[#8ACE00]' : 'bg-white/40 text-[#111111]'}`}>
-            <h2 className="text-[clamp(0.7rem,2vw,1.5rem)] font-serif italic font-bold leading-none whitespace-nowrap">Linking Ideas, Feeding Curiosity.</h2>
+            <h2 className="text-[clamp(0.7rem,2vw,1.5rem)] font-mono font-bold leading-none whitespace-nowrap">Linking Ideas, Feeding Curiosity.</h2>
           </div>
 
           {/* Buttons */}
