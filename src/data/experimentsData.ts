@@ -74,7 +74,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
       }
     ],
     "subtitle": "数字艺术",
-    "demoType": "voice_purifier",
+    "demoType": "vase_shatter",
     "tags": [
       "数字艺术",
       "概念设计",

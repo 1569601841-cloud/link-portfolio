@@ -4,6 +4,7 @@ import { PortfolioLink } from '../types';
 import { CheckCircle2, Quote, Edit3, ChevronLeft, ChevronRight, Play } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 import { ProjectEditModal } from './ProjectEditModal';
+import { VesselFallDemo } from './VesselFallDemo';
 
 interface ProjectModalProps {
   projectId: string | null;
@@ -64,6 +65,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
   const [deletingConfirm, setDeletingConfirm] = useState(false);
   const [mediaIndex, setMediaIndex] = useState(0);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [vesselFallOpen, setVesselFallOpen] = useState(false);
 
   if (!projectId) return null;
 
@@ -331,6 +333,19 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
                 </div>
               </div>
 
+              {/* In-site interactive demo launcher */}
+              {experiment?.demoType === 'vase_shatter' && (
+                <div className="mb-6">
+                  <button
+                    onClick={() => { playClickSound(); setVesselFallOpen(true); }}
+                    className="w-full py-4 bg-[#8ACE00] hover:bg-[#7BB800] text-[#111111] font-mono font-bold text-sm rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    <Play className="w-5 h-5" fill="currentColor" />
+                    <span>点击 Po 一下 · 玩摔罐子</span>
+                  </button>
+                </div>
+              )}
+
               {/* Experiment Media Gallery */}
               {(() => {
                 const expMediaItems = experiment?.mediaItems || [];
@@ -432,6 +447,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ projectId, onClose, 
           initialItem={project || experiment}
         />
       )}
+
+      {/* Vessel Fall interactive demo overlay */}
+      {vesselFallOpen && <VesselFallDemo onClose={() => setVesselFallOpen(false)} />}
     </>
   );
 };
