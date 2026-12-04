@@ -1,0 +1,14 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-linksportfolioin-9fa24c87-3f00-43d3-9b7c-c494fe04c66c",
+      "rules": "firestore.rules"
+    }
+  ],
+  "storage": [
+    {
+      "bucket": "gen-lang-client-0424314830.firebasestorage.app",
+      "rules": "storage.rules"
+    }
+  ]
+}

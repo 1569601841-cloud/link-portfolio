@@ -1,8 +1,50 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
+
+    // 唯一管理员：Link 的 Firebase Auth 账号
+    function isAdmin() {
+      return request.auth != null
+             && request.auth.uid == 'EotzASTeeKa5ObQKKuWdkoIZbnu2';
+    }
+
+    // 全站公开只读（作品集本来就是给人看的）
+    match /{collection}/{doc} {
+      allow read: if true;
+    }
+
+    // 作品与实验：只有管理员能改
+    match /projects/{id} {
+      allow create, update, delete: if isAdmin();
+    }
+    match /experiments/{id} {
+      allow create, update, delete: if isAdmin();
+    }
+
+    // About / Mind / 彩蛋等内容文档
+    match /content/{doc} {
+      allow create, update, delete: if isAdmin();
+    }
+
+    // 问题区：管理员全权；访客只能在评论数组末尾追加一条（不能改题、不能删）
+    match /questions/{id} {
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments'])
+        && request.resource.data.comments.size() == resource.data.comments.size() + 1
+        && request.resource.data.comments[request.resource.data.comments.size() - 1].content is string
+        && request.resource.data.comments[request.resource.data.comments.size() - 1].content.size() <= 500
+      );
+    }
+
+    // 灵感池：访客可以投放一条，不能改不能删
+    match /ideas/{id} {
+      allow create: if request.resource.data.keys().hasAll(['id', 'content', 'author', 'createdAt', 'isFromAdmin', 'likes'])
+                    && request.resource.data.isFromAdmin == false
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() > 0
+                    && request.resource.data.content.size() <= 300;
+      allow update, delete: if isAdmin();
     }
   }
 }

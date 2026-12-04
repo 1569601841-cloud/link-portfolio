@@ -1,14 +1,16 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow anyone to read uploaded files (needed for displaying images)
+    // 公开读取（作品集图片要能被访客看到）
     match /{allPaths=**} {
       allow read: if true;
     }
 
-    // Only allow write to the projects/ folder, file size max 10MB
+    // 只有管理员能往 projects/ 上传图片，最大 10MB
     match /projects/{allPaths=**} {
-      allow write: if request.resource.size < 10 * 1024 * 1024
+      allow write: if request.auth != null
+                   && request.auth.uid == 'EotzASTeeKa5ObQKKuWdkoIZbnu2'
+                   && request.resource.size < 10 * 1024 * 1024
                    && request.resource.contentType.matches('image/.*');
     }
   }

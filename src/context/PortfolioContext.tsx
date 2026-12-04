@@ -5,8 +5,9 @@ import { EXPERIMENTS_DATA as INITIAL_EXPERIMENTS } from '../data/experimentsData
 import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELINE, SKILL_GROUPS as INITIAL_SKILLS } from '../data/aboutData';
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
 import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
-import { db } from '../lib/firebase';
+import { db, auth } from '../lib/firebase';
 import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
 const DEFAULT_BRAIN_NODES: BrainNode[] = [
   {
@@ -92,6 +93,8 @@ interface PortfolioContextType {
   deleteIdea: (id: string) => Promise<boolean>;
   isAdminMode: boolean;
   setIsAdminMode: (val: boolean) => void;
+  loginAdmin: (email: string, password: string) => Promise<void>;
+  logoutAdmin: () => Promise<void>;
   openAdminLogin: boolean;
   setOpenAdminLogin: (val: boolean) => void;
   saveProject: (project: ProjectItem) => Promise<boolean>;
@@ -154,7 +157,7 @@ const INITIAL_IDEAS: IdeaItem[] = [
   }
 ];
 
-const ADMIN_MODE_KEY = 'link_portfolio_admin_active';
+const ADMIN_UID = 'EotzASTeeKa5ObQKKuWdkoIZbnu2';
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
   const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS);
@@ -171,15 +174,32 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [easterEggs, setEasterEggs] = useState<EasterEggItem[]>(INITIAL_EASTER_EGGS);
   const [ideas, setIdeas] = useState<IdeaItem[]>(INITIAL_IDEAS);
 
-  const [isAdminMode, setIsAdminModeState] = useState<boolean>(() => {
-    return localStorage.getItem(ADMIN_MODE_KEY) === 'true';
-  });
+  const [adminUid, setAdminUid] = useState<string | null>(null);
 
   const [openAdminLogin, setOpenAdminLogin] = useState<boolean>(false);
 
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => setAdminUid(user?.uid ?? null));
+    return () => unsub();
+  }, []);
+
+  // 只有指定管理员账号登录后，才开启管理模式
+  const isAdminMode = adminUid === ADMIN_UID;
+
+  const loginAdmin = async (email: string, password: string) => {
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+    if (cred.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      throw new Error('该账号没有管理权限');
+    }
+  };
+
+  const logoutAdmin = async () => {
+    await signOut(auth);
+  };
+
   const setIsAdminMode = (val: boolean) => {
-    setIsAdminModeState(val);
-    localStorage.setItem(ADMIN_MODE_KEY, val ? 'true' : 'false');
+    if (!val) logoutAdmin();
   };
 
   // Real-time listener for projects
@@ -667,6 +687,8 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         deleteIdea,
         isAdminMode,
         setIsAdminMode,
+        loginAdmin,
+        logoutAdmin,
         openAdminLogin,
         setOpenAdminLogin,
         saveProject,

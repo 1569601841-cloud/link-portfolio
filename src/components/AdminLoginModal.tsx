@@ -1,25 +1,39 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { Wrench, Key, X } from 'lucide-react';
+import { Wrench, Mail, Key, X, Loader2 } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 
 export const AdminLoginModal: React.FC = () => {
-  const { openAdminLogin, setOpenAdminLogin, setIsAdminMode } = usePortfolio();
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState(false);
+  const { openAdminLogin, setOpenAdminLogin, loginAdmin } = usePortfolio();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   if (!openAdminLogin) return null;
 
-  const handleLogin = (e?: React.FormEvent) => {
+  const handleLogin = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (busy) return;
     playClickSound();
-    if (pin.trim() === import.meta.env.VITE_ADMIN_PIN) {
-      setIsAdminMode(true);
+    setError('');
+    setBusy(true);
+    try {
+      await loginAdmin(email, password);
       setOpenAdminLogin(false);
-      setPin('');
-      setError(false);
-    } else {
-      setError(true);
+      setEmail('');
+      setPassword('');
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) {
+        setError('账号或密码不正确。');
+      } else if (code.includes('too-many-requests')) {
+        setError('尝试次数过多，稍后再试。');
+      } else {
+        setError(err?.message === '该账号没有管理权限' ? err.message : '登录失败，请稍后再试。');
+      }
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -48,22 +62,43 @@ export const AdminLoginModal: React.FC = () => {
         </div>
 
         <p className="text-sm text-gray-600 mb-6 font-sans leading-relaxed">
-          请输入管理员密码以开启卡片直编、图文更新与数据管理功能。
+          用管理员账号登录，开启卡片直编、图文更新与数据管理功能。
         </p>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1.5">
-              管理员密码 PASSWORD
+              管理员邮箱 EMAIL
+            </label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setError('');
+                }}
+                placeholder="you@example.com"
+                className="w-full pl-9 pr-4 py-2.5 bg-[#F5F5F0] border border-[#E5E5E0] focus:border-[#8ACE00] focus:bg-white rounded-lg text-sm text-[#111111] font-mono outline-hidden transition-all"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono font-bold text-gray-700 uppercase mb-1.5">
+              密码 PASSWORD
             </label>
             <div className="relative">
               <Key className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
-                value={pin}
+                autoComplete="current-password"
+                value={password}
                 onChange={(e) => {
-                  setPin(e.target.value);
-                  setError(false);
+                  setPassword(e.target.value);
+                  setError('');
                 }}
                 placeholder="请输入密码"
                 className="w-full pl-9 pr-4 py-2.5 bg-[#F5F5F0] border border-[#E5E5E0] focus:border-[#8ACE00] focus:bg-white rounded-lg text-sm text-[#111111] font-mono outline-hidden transition-all"
@@ -71,7 +106,7 @@ export const AdminLoginModal: React.FC = () => {
             </div>
             {error && (
               <p className="text-xs text-red-500 font-mono mt-1.5">
-                密码不正确，请重新输入。
+                {error}
               </p>
             )}
           </div>
@@ -79,9 +114,11 @@ export const AdminLoginModal: React.FC = () => {
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full py-3 bg-[#111111] hover:bg-[#222222] text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              disabled={busy || !email || !password}
+              className="w-full py-3 bg-[#111111] hover:bg-[#222222] disabled:opacity-40 disabled:cursor-not-allowed text-white font-mono font-bold text-xs uppercase tracking-wider rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>密码验证进入</span>
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              <span>{busy ? '验证中' : '登录进入'}</span>
             </button>
           </div>
         </form>
