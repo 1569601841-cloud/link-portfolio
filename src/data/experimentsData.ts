@@ -1,21 +1,26 @@
 import { ExperimentItem } from '../types';
 
-const COVER_BASE = 'https://1569601841-cloud.github.io/link-portfolio/play-covers/';
-
 export const EXPERIMENTS_DATA: ExperimentItem[] = [
   {
     "id": "fangyangde",
-    "title": "放羊的",
+    "title": "桌面牧场",
     "subtitle": "Mac 桌面应用",
     "timeframe": "2026.12",
     "emoji": "🐏",
-    "tags": ["Mac 应用", "桌面宠物", "Swift"],
-    "techStack": ["Swift", "AppKit"],
+    "tags": [
+      "Mac 应用",
+      "桌面宠物",
+      "Swift"
+    ],
+    "techStack": [
+      "Swift",
+      "AppKit"
+    ],
     "description": "照片、PDF、文件夹各变成一只小羊，在桌面上闲逛。找文件时吹个口哨，它们就集合。",
     "heroTitle": "让文件在桌面吃草",
     "heroHighlight": "吹声口哨就集合",
     "demoType": "photo_gallery",
-    "coverImage": COVER_BASE + "fangyangde.png",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/fangyangde.png?v=2",
     "externalUrl": "https://1569601841-cloud.github.io/fangyangde-mac/",
     "mediaItems": []
   },
@@ -25,29 +30,43 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "subtitle": "键盘小游戏",
     "timeframe": "2026.11 - 2026.12",
     "emoji": "🐟",
-    "tags": ["小游戏", "键盘交互", "无用之用"],
-    "techStack": ["JavaScript", "Web Audio"],
+    "tags": [
+      "小游戏",
+      "键盘交互",
+      "无用之用"
+    ],
+    "techStack": [
+      "JavaScript",
+      "Web Audio"
+    ],
     "description": "假装在打字，其实在钓鱼。等鱼游进键帽，敲下那个键，五个词凑成一首诗。",
     "heroTitle": "假装打字，其实在摸鱼",
     "heroHighlight": "游成一首诗",
     "demoType": "photo_gallery",
-    "coverImage": COVER_BASE + "moyushi.png",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/moyushi.png?v=2",
     "externalUrl": "https://keyboard-fishing.vercel.app/",
     "mediaItems": []
   },
   {
     "id": "fanchu",
-    "title": "羊与反刍",
+    "title": "把这些都喂给羊",
     "subtitle": "文字玩具",
     "timeframe": "2026.10 - 2026.12",
     "emoji": "🐑",
-    "tags": ["文字交互", "小玩具", "无用之用"],
-    "techStack": ["Canvas", "JavaScript"],
+    "tags": [
+      "文字交互",
+      "小玩具",
+      "无用之用"
+    ],
+    "techStack": [
+      "Canvas",
+      "JavaScript"
+    ],
     "description": "打一行字，羊走过来把字吃掉，嚼两下再吐出来。",
     "heroTitle": "把这些喂给羊",
     "heroHighlight": "吃掉，再吐出来",
     "demoType": "photo_gallery",
-    "coverImage": COVER_BASE + "sheep.png",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/sheep.png?v=2",
     "externalUrl": "https://1569601841-cloud.github.io/sheep-garden/",
     "mediaItems": []
   },
@@ -57,13 +76,20 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "subtitle": "像素待办",
     "timeframe": "2026.06 - 2026.12",
     "emoji": "🚌",
-    "tags": ["像素风", "任务管理", "小应用"],
-    "techStack": ["JavaScript", "Canvas"],
+    "tags": [
+      "像素风",
+      "任务管理",
+      "小应用"
+    ],
+    "techStack": [
+      "JavaScript",
+      "Canvas"
+    ],
     "description": "待办席位由今天的精力决定，坐满就发车。",
     "heroTitle": "你的大脑超载啦？",
     "heroHighlight": "坐满就发车",
     "demoType": "photo_gallery",
-    "coverImage": COVER_BASE + "brainbus.png",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/brainbus.png?v=2",
     "externalUrl": "https://1569601841-cloud.github.io/brain-bus/",
     "mediaItems": []
   },
