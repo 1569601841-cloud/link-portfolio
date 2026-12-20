@@ -20,7 +20,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "heroTitle": "让文件在桌面吃草",
     "heroHighlight": "吹声口哨就集合",
     "demoType": "photo_gallery",
-    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/fangyangde.png?v=2",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/fangyangde-v2.png",
     "externalUrl": "https://1569601841-cloud.github.io/fangyangde-mac/",
     "mediaItems": []
   },
@@ -43,7 +43,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "heroTitle": "假装打字，其实在摸鱼",
     "heroHighlight": "游成一首诗",
     "demoType": "photo_gallery",
-    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/moyushi.png?v=2",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/moyushi-v2.png",
     "externalUrl": "https://keyboard-fishing.vercel.app/",
     "mediaItems": []
   },
@@ -66,7 +66,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "heroTitle": "把这些喂给羊",
     "heroHighlight": "吃掉，再吐出来",
     "demoType": "photo_gallery",
-    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/sheep.png?v=2",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/sheep-v2.png",
     "externalUrl": "https://1569601841-cloud.github.io/sheep-garden/",
     "mediaItems": []
   },
@@ -89,7 +89,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "heroTitle": "你的大脑超载啦？",
     "heroHighlight": "坐满就发车",
     "demoType": "photo_gallery",
-    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/brainbus.png?v=2",
+    "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/brainbus-v2.png",
     "externalUrl": "https://1569601841-cloud.github.io/brain-bus/",
     "mediaItems": []
   },
