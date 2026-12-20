@@ -54,7 +54,7 @@ const generateRandomFoodPositions = (
       category: p.category,
       highlight: p.heroHighlight || p.summary
     })),
-    ...experimentsList.filter((e) => !e.hideFromHome).map((e) => ({
+    ...experimentsList.map((e) => ({
       id: e.id,
       emoji: e.emoji,
       title: e.heroTitle || e.title,
