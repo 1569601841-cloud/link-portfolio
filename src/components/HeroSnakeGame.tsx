@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { playEatSound, playLevelUpSound, playClickSound } from '../utils/soundEffects';
-import { ChevronRight, ArrowRight, RefreshCw, Trophy, Sparkles, LogOut } from 'lucide-react';
+import { ChevronRight, ArrowRight, ArrowUpRight, RefreshCw, Trophy, Sparkles, LogOut } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { EmojiEditModal } from './EmojiEditModal';
 
@@ -154,12 +154,14 @@ interface HeroSnakeGameProps {
   creativeEnergy: number;
   setCreativeEnergy: React.Dispatch<React.SetStateAction<number>>;
   onScrollToAbout: () => void;
+  onGoPlay: () => void;
 }
 
 export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
   onSelectProject,
   setCreativeEnergy,
-  onScrollToAbout
+  onScrollToAbout,
+  onGoPlay
 }) => {
   const { projects, experiments, easterEggs, isAdminMode, setIsAdminMode } = usePortfolio();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -397,6 +399,9 @@ export const HeroSnakeGame: React.FC<HeroSnakeGameProps> = ({
           <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4 pointer-events-auto">
             <button onClick={onScrollToAbout} className={`px-6 sm:px-7 py-3 sm:py-3.5 text-[clamp(0.6rem,1.2vw,0.8rem)] font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 rounded-sm shadow-md ${isAllEaten ? 'bg-[#8ACE00] text-[#111111] hover:bg-white hover:text-[#111111]' : 'bg-[#111111] text-white hover:bg-[#8ACE00] hover:text-[#111111]'}`}>
               <span>About me</span><ArrowRight className="w-4 h-4" />
+            </button>
+            <button onClick={() => { playClickSound(); onGoPlay(); }} className={`px-6 sm:px-7 py-3 sm:py-3.5 text-[clamp(0.6rem,1.2vw,0.8rem)] font-mono font-bold uppercase tracking-wider transition-all flex items-center gap-2 rounded-sm border ${isAllEaten ? 'bg-white/10 text-white border-white/20 hover:bg-white hover:text-[#111111]' : 'bg-white/70 text-[#111111] border-[#E5E5E0] hover:bg-[#8ACE00] hover:border-[#8ACE00]'}`}>
+              <span>Play 最近在玩</span><ArrowUpRight className="w-4 h-4" />
             </button>
             <button onClick={resetGame} data-cursor="refresh" className={`p-3 sm:p-3.5 border backdrop-blur-md rounded-sm shadow-xs transition-all flex items-center justify-center ${isAllEaten ? 'bg-white/10 border-white/20 text-white' : 'bg-white/60 border-[#E5E5E0] text-[#111111]'}`} title="重置小蛇与灵感">
               <RefreshCw className={`w-4 h-4 ${isAllEaten ? 'animate-spin text-[#8ACE00]' : ''}`} />

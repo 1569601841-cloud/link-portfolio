@@ -1,49 +1,95 @@
 import { ExperimentItem } from '../types';
 
+const COVER_BASE = 'https://1569601841-cloud.github.io/link-portfolio/play-covers/';
+
 export const EXPERIMENTS_DATA: ExperimentItem[] = [
   {
-    "mediaItems": [],
-    "demoType": "voice_purifier",
-    "tags": [
-      "旅行摄影",
-      "生活观察",
-      "灵感库"
-    ],
-    "coverImage": "",
-    "emoji": "📷",
-    "description": "x x x",
-    "title": "xxx",
-    "techStack": [
-      "Fujifilm X100V",
-      "Lightroom",
-      "Street Photography"
-    ],
-    "subtitle": "人像摄影",
-    "id": "city-lens",
-    "timeframe": "2024.03"
+    "id": "fangyangde",
+    "title": "放羊的",
+    "subtitle": "Mac 桌面应用",
+    "timeframe": "2026.12",
+    "emoji": "🐏",
+    "tags": ["Mac 应用", "桌面宠物", "Swift"],
+    "techStack": ["Swift", "AppKit"],
+    "description": "照片、PDF、文件夹各变成一只小羊，在桌面上闲逛。找文件时吹个口哨，它们就集合。",
+    "heroTitle": "让文件在桌面吃草",
+    "heroHighlight": "吹声口哨就集合",
+    "demoType": "photo_gallery",
+    "coverImage": COVER_BASE + "fangyangde.png",
+    "externalUrl": "https://1569601841-cloud.github.io/fangyangde-mac/",
+    "mediaItems": []
   },
   {
-    "demoType": "voice_purifier",
-    "id": "midnight-island",
-    "heroHighlight": "躲在了今天与明天之间的孤岛",
-    "heroTitle": "零点后还没睡的人？",
-    "techStack": [
-      "Procreate",
-      "iPad Draw",
-      "Digital Comic"
-    ],
-    "timeframe": "2024.06 ",
-    "title": "零点后的孤岛",
-    "emoji": "🎨",
-    "description": "在深夜零点后的城市角落，每个人都是一座独立的小岛。《零点后的孤岛》用简洁利落的线条与幽默无厘头的独白，记录关于打工人咖啡续命、AIGC 编程奇遇、灵感断电等日常瞬间。",
-    "mediaItems": [],
+    "id": "moyushi",
+    "title": "摸鱼诗",
+    "subtitle": "键盘小游戏",
+    "timeframe": "2026.11 - 2026.12",
+    "emoji": "🐟",
+    "tags": ["小游戏", "键盘交互", "无用之用"],
+    "techStack": ["JavaScript", "Web Audio"],
+    "description": "假装在打字，其实在钓鱼。等鱼游进键帽，敲下那个键，五个词凑成一首诗。",
+    "heroTitle": "假装打字，其实在摸鱼",
+    "heroHighlight": "游成一首诗",
+    "demoType": "photo_gallery",
+    "coverImage": COVER_BASE + "moyushi.png",
+    "externalUrl": "https://keyboard-fishing.vercel.app/",
+    "mediaItems": []
+  },
+  {
+    "id": "fanchu",
+    "title": "羊与反刍",
+    "subtitle": "文字玩具",
+    "timeframe": "2026.10 - 2026.12",
+    "emoji": "🐑",
+    "tags": ["文字交互", "小玩具", "无用之用"],
+    "techStack": ["Canvas", "JavaScript"],
+    "description": "打一行字，羊走过来把字吃掉，嚼两下再吐出来。",
+    "heroTitle": "把这些喂给羊",
+    "heroHighlight": "吃掉，再吐出来",
+    "demoType": "photo_gallery",
+    "coverImage": COVER_BASE + "sheep.png",
+    "externalUrl": "https://1569601841-cloud.github.io/sheep-garden/",
+    "mediaItems": []
+  },
+  {
+    "id": "brain-bus",
+    "title": "大脑巴士",
+    "subtitle": "像素待办",
+    "timeframe": "2026.06 - 2026.12",
+    "emoji": "🚌",
+    "tags": ["像素风", "任务管理", "小应用"],
+    "techStack": ["JavaScript", "Canvas"],
+    "description": "待办席位由今天的精力决定，坐满就发车。",
+    "heroTitle": "你的大脑超载啦？",
+    "heroHighlight": "坐满就发车",
+    "demoType": "photo_gallery",
+    "coverImage": COVER_BASE + "brainbus.png",
+    "externalUrl": "https://1569601841-cloud.github.io/brain-bus/",
+    "mediaItems": []
+  },
+  {
     "tags": [
-      "板绘条漫",
-      "日常碎碎念",
-      "插画"
+      "AIGC原型",
+      "SpeculativeDesign",
+      "Streamlit"
     ],
-    "subtitle": "手绘条漫",
-    "coverImage": ""
+    "demoType": "voice_purifier",
+    "description": "监听家庭语音、实时“净化”负面语言的思辨装置。",
+    "subtitle": "互动装置",
+    "timeframe": "2025.09 - 2025.12",
+    "mediaItems": [],
+    "heroHighlight": "吸入恶意 释放善意",
+    "heroTitle": "一台处理语言污染的机器？",
+    "coverImage": "",
+    "emoji": "🌬️",
+    "techStack": [
+      "Python",
+      "Streamlit",
+      "Gemini API",
+      "Web Audio"
+    ],
+    "title": "净话器",
+    "id": "voice-purifier"
   },
   {
     "techStack": [],
@@ -86,27 +132,26 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "title": "破罐子Po摔"
   },
   {
-    "tags": [
-      "AIGC原型",
-      "SpeculativeDesign",
-      "Streamlit"
-    ],
     "demoType": "voice_purifier",
-    "description": "一个监听家庭环境语音并实时“净化”负面语言、情绪摩擦的 AI 思辨概念装置与代码原型。当人们情绪失控吐出伤人言语时，净化器会捕捉音轨并实时转译为温暖诗意的回应。",
-    "subtitle": "互动装置",
-    "timeframe": "2025.09 - 2025.12",
-    "mediaItems": [],
-    "heroHighlight": "吸入恶意 释放善意",
-    "heroTitle": "一台处理语言污染的机器？",
-    "coverImage": "",
-    "emoji": "🌬️",
+    "id": "midnight-island",
+    "heroHighlight": "躲在了今天与明天之间的孤岛",
+    "heroTitle": "零点后还没睡的人？",
     "techStack": [
-      "Python",
-      "Streamlit",
-      "Gemini API",
-      "Web Audio"
+      "Procreate",
+      "iPad Draw",
+      "Digital Comic"
     ],
-    "title": "净话器",
-    "id": "voice-purifier"
+    "timeframe": "2024.06 ",
+    "title": "零点后的孤岛",
+    "emoji": "🎨",
+    "description": "深夜零点后的城市角落，每个人都是一座小岛。",
+    "mediaItems": [],
+    "tags": [
+      "板绘条漫",
+      "日常碎碎念",
+      "插画"
+    ],
+    "subtitle": "手绘条漫",
+    "coverImage": ""
   }
 ];

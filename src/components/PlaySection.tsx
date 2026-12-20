@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { ExperimentItem, IdeaItem } from '../types';
-import { Terminal, ChevronRight, Edit3, Trash2, Lightbulb, Send, Shuffle, X, Wrench, Heart } from 'lucide-react';
+import { Terminal, ChevronRight, Edit3, Trash2, Lightbulb, Send, Shuffle, X, Wrench, Heart, ArrowUpRight } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 import { ProjectEditModal } from './ProjectEditModal';
 import { AdminControlBar } from './AdminTopBanner';
@@ -153,7 +153,11 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
               key={exp.id}
               onClick={() => {
                 playClickSound();
-                onSelectExperiment(exp.id);
+                if (exp.externalUrl) {
+                  window.open(exp.externalUrl, '_blank', 'noopener,noreferrer');
+                } else {
+                  onSelectExperiment(exp.id);
+                }
               }}
               onMouseEnter={() => preloadFirstImage(exp)}
               className="group bg-white rounded-xl border border-[#E5E5E0] hover:border-[#8ACE00] shadow-xs hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden cursor-pointer relative"
@@ -233,8 +237,12 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                 </div>
 
                 <div className="mt-6 pt-3 border-t border-[#F5F5F0] flex items-center justify-end gap-1.5 text-xs font-mono font-bold text-[#111111] group-hover:text-[#659900] transition-colors">
-                  <span>more</span>
-                  <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                  <span>{exp.externalUrl ? '去玩' : 'more'}</span>
+                  {exp.externalUrl ? (
+                    <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  ) : (
+                    <ChevronRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
+                  )}
                 </div>
               </div>
             </div>

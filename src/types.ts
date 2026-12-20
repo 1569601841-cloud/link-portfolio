@@ -57,6 +57,7 @@ export interface ExperimentItem {
   coverMediaId?: string;
   mediaItems?: ProjectMediaItem[];
   links?: PortfolioLink[];
+  externalUrl?: string;
 }
 
 export interface BookItem {

@@ -67,6 +67,10 @@ function PortfolioApp() {
             creativeEnergy={creativeEnergy}
             setCreativeEnergy={setCreativeEnergy}
             onScrollToAbout={handleScrollToAbout}
+            onGoPlay={() => {
+              setActiveTab('play');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         )}
 
