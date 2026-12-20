@@ -17,6 +17,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": COVER_BASE + "fangyangde.png",
     "externalUrl": "https://1569601841-cloud.github.io/fangyangde-mac/",
+    "hideFromHome": true,
     "mediaItems": []
   },
   {
@@ -33,6 +34,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": COVER_BASE + "moyushi.png",
     "externalUrl": "https://keyboard-fishing.vercel.app/",
+    "hideFromHome": true,
     "mediaItems": []
   },
   {
@@ -49,6 +51,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": COVER_BASE + "sheep.png",
     "externalUrl": "https://1569601841-cloud.github.io/sheep-garden/",
+    "hideFromHome": true,
     "mediaItems": []
   },
   {

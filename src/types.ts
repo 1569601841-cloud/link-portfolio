@@ -58,6 +58,7 @@ export interface ExperimentItem {
   mediaItems?: ProjectMediaItem[];
   links?: PortfolioLink[];
   externalUrl?: string;
+  hideFromHome?: boolean;
 }
 
 export interface BookItem {
