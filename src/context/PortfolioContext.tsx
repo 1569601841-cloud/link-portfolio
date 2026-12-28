@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectItem, ExperimentItem, AboutSummary, TimelineItem, SkillGroup, BrainNode, BookItem, MiniEssay, MindQuestion, MindComment, EasterEggItem, IdeaItem } from '../types';
 import { PROJECTS_DATA as INITIAL_PROJECTS } from '../data/projectsData';
-import { EXPERIMENTS_DATA as INITIAL_EXPERIMENTS } from '../data/experimentsData';
+import { BRAIN_BUS_DOWNLOAD_URL, EXPERIMENTS_DATA as INITIAL_EXPERIMENTS, MIDNIGHT_ISLAND_LINK_AND_COVER } from '../data/experimentsData';
 import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELINE, SKILL_GROUPS as INITIAL_SKILLS } from '../data/aboutData';
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
 import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
@@ -232,7 +232,16 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (snapshot.empty) {
           setExperiments(INITIAL_EXPERIMENTS);
         } else {
-          const items: ExperimentItem[] = snapshot.docs.map((d) => d.data() as ExperimentItem);
+          const items = snapshot.docs.map((d) => {
+            const experiment = d.data() as ExperimentItem;
+            if (experiment.id === 'brain-bus' && experiment.externalUrl === 'https://1569601841-cloud.github.io/brain-bus/') {
+              return { ...experiment, externalUrl: BRAIN_BUS_DOWNLOAD_URL };
+            }
+            if (experiment.id === 'midnight-island') {
+              return { ...experiment, ...MIDNIGHT_ISLAND_LINK_AND_COVER };
+            }
+            return experiment;
+          });
           setExperiments(items);
         }
       },

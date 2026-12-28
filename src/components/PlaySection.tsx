@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { BRAIN_BUS_DOWNLOAD_URL, MIDNIGHT_ISLAND_LINK_AND_COVER } from '../data/experimentsData';
 import { ExperimentItem, IdeaItem } from '../types';
 import { Terminal, ChevronRight, Edit3, Trash2, Lightbulb, Send, Shuffle, X, Wrench, Heart, ArrowUpRight } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 import { ProjectEditModal } from './ProjectEditModal';
 import { AdminControlBar } from './AdminTopBanner';
+
+const externalLinkLabels: Record<string, string> = {
+  [BRAIN_BUS_DOWNLOAD_URL]: '去下载',
+  [MIDNIGHT_ISLAND_LINK_AND_COVER.externalUrl]: '阅读条漫',
+};
 
 interface PlaySectionProps {
   onTagClick: (tag: string) => void;
@@ -199,7 +205,7 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                   <img
                     src={exp.coverImage}
                     alt={exp.title}
-                    className="relative z-10 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="relative z-10 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     style={{ opacity: 0, transition: 'opacity 0.3s ease' }}
                     onLoad={e => { (e.target as HTMLImageElement).style.opacity = '1'; }}
                   />
@@ -237,7 +243,7 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                 </div>
 
                 <div className="mt-6 pt-3 border-t border-[#F5F5F0] flex items-center justify-end gap-1.5 text-xs font-mono font-bold text-[#111111] group-hover:text-[#659900] transition-colors">
-                  <span>{exp.externalUrl ? '去玩' : 'more'}</span>
+                  <span>{exp.externalUrl ? (externalLinkLabels[exp.externalUrl] ?? '去玩') : 'more'}</span>
                   {exp.externalUrl ? (
                     <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   ) : (

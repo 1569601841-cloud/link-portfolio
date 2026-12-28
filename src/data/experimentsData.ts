@@ -1,5 +1,12 @@
 import { ExperimentItem } from '../types';
 
+export const BRAIN_BUS_DOWNLOAD_URL = 'https://1569601841-cloud.github.io/brain-bus/download/';
+
+export const MIDNIGHT_ISLAND_LINK_AND_COVER = {
+  externalUrl: 'https://mp.weixin.qq.com/s/I2dbWYA7r3bW-bQnqFossg',
+  coverImage: `${import.meta.env.BASE_URL}play-covers/midnight-island.jpg`,
+};
+
 export const EXPERIMENTS_DATA: ExperimentItem[] = [
   {
     "id": "fangyangde",
@@ -90,7 +97,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "heroHighlight": "坐满就发车",
     "demoType": "photo_gallery",
     "coverImage": "https://1569601841-cloud.github.io/link-portfolio/play-covers/brainbus-v2.png",
-    "externalUrl": "https://1569601841-cloud.github.io/brain-bus/",
+    "externalUrl": BRAIN_BUS_DOWNLOAD_URL,
     "mediaItems": []
   },
   {
@@ -178,6 +185,6 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
       "插画"
     ],
     "subtitle": "手绘条漫",
-    "coverImage": ""
+    ...MIDNIGHT_ISLAND_LINK_AND_COVER
   }
 ];
