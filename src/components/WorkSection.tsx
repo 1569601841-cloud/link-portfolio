@@ -55,7 +55,7 @@ function Jacket({ item }: { item: Entry }) {
 }
 
 function EntryLink({ item, onSelect, large }: { item: Entry; onSelect: OpenItem; large: boolean }) {
-  const url = 'externalUrl' in item && item.externalUrl;
+  const url = item.id === 'midnight-island' && 'externalUrl' in item && item.externalUrl;
   const content = (
     <>
       {large && <Jacket item={item} />}
@@ -87,7 +87,7 @@ interface FeaturedProps {
 export function Featured({ onSelectProject, onAll }: FeaturedProps) {
   const { projects, experiments } = usePortfolio();
   const entries = [...projects, ...experiments];
-  const chosen = ['instinct-kitten', 'sbux-passwords', 'ocean-visitor', 'brain-bus']
+  const chosen = ['voice-purifier', 'instinct-kitten', 'sbux-merch', 'fangyangde']
     .map((id) => entries.find((item) => item.id === id))
     .filter((item): item is Entry => !!item);
   return (

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectItem, ExperimentItem, AboutSummary, TimelineItem, SkillGroup, BrainNode, BookItem, MiniEssay, MindQuestion, MindComment, EasterEggItem, IdeaItem } from '../types';
-import { PROJECTS_DATA, ZHUZHU_IP_MEDIA } from '../data/projectsData';
-import { BRAIN_BUS_DOWNLOAD_URL, EXPERIMENTS_DATA as INITIAL_EXPERIMENTS, MIDNIGHT_ISLAND_LINK_AND_COVER, SHATTER_RECONSTRUCT_PATCH, VOICE_PURIFIER_ASSETS } from '../data/experimentsData';
+import { HUYI_XIAOZAO_PROJECT, INSTINCT_WIKI_PATCH, OCEAN_VISITOR_PATCH, PROJECTS_DATA, SBUX_MERCH_PATCH, SBUX_PASSWORDS_PATCH, SBUX_SPACETIME_PATCH, WHITE_RABBIT_PATCH, YAOO_RECYCLE_PATCH, ZHUZHU_IP_PATCH } from '../data/projectsData';
+import { BRAIN_BUS_DOWNLOAD_URL, EXPERIMENTS_DATA as INITIAL_EXPERIMENTS, MIDNIGHT_ISLAND_LINK_AND_COVER, SHATTER_RECONSTRUCT_PATCH, TOY_INTRO_PATCHES, VOICE_PURIFIER_ASSETS } from '../data/experimentsData';
 import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELINE, SKILL_GROUPS as INITIAL_SKILLS } from '../data/aboutData';
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
 import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
@@ -14,28 +14,76 @@ function coffeeCopy(project: ProjectItem): ProjectItem {
   if (project.id === 'zhuzhu-ip') {
     return {
       ...project,
-      coverImage: project.coverImage || ZHUZHU_IP_MEDIA.coverImage,
-      mediaItems: project.mediaItems?.length ? project.mediaItems : ZHUZHU_IP_MEDIA.mediaItems,
+      ...ZHUZHU_IP_PATCH,
     };
   }
-  if (project.id !== 'sbux-passwords') return project;
-  const wording = (text: string) => text
-    .replaceAll('口令暗号', '口令')
-    .replaceAll('暗号逻辑', '互动逻辑')
-    .replaceAll('“周一接头暗号”登上', '周一口令活动登上')
-    .replaceAll('接头暗号', '口令')
-    .replaceAll('隐藏隐藏折扣', '隐藏折扣');
-  return {
-    ...project,
-    summary: wording(project.summary || ''),
-    solution: wording(project.solution || ''),
-    quote: project.quote && wording(project.quote),
-    deliverables: project.deliverables?.map(wording),
-    impact: (project.impact || []).map(wording),
-  };
+  if (project.id === 'sbux-merch') {
+    return {
+      ...project,
+      ...SBUX_MERCH_PATCH,
+    };
+  }
+  if (project.id === 'ocean-visitor') {
+    return {
+      ...project,
+      ...OCEAN_VISITOR_PATCH,
+    };
+  }
+  if (project.id === 'white-rabbit') {
+    return {
+      ...project,
+      ...WHITE_RABBIT_PATCH,
+    };
+  }
+  if (project.id === 'instinct-wiki') {
+    return {
+      ...project,
+      ...INSTINCT_WIKI_PATCH,
+    };
+  }
+  if (project.id === 'yaoo-recycle') {
+    return {
+      ...project,
+      ...YAOO_RECYCLE_PATCH,
+    };
+  }
+  if (project.id === 'sbux-spacetime') {
+    return {
+      ...project,
+      ...SBUX_SPACETIME_PATCH,
+    };
+  }
+  if (project.id === 'sbux-passwords') {
+    return {
+      ...project,
+      ...SBUX_PASSWORDS_PATCH,
+    };
+  }
+  return project;
 }
 
-const INITIAL_PROJECTS = PROJECTS_DATA.map(coffeeCopy);
+function parseTimeframeRange(timeframe?: string): { start: number; end: number } {
+  if (!timeframe) return { start: 0, end: 0 };
+  const matches = [...timeframe.matchAll(/(\d{4})(?:[./-](\d{1,2}))?/g)];
+  if (!matches.length) return { start: 0, end: 0 };
+  const toScore = (m: RegExpMatchArray) => Number(m[1]) * 100 + (m[2] ? Number(m[2]) : 0);
+  const start = toScore(matches[0]);
+  const isOngoing = /至今|present/i.test(timeframe);
+  const end = isOngoing ? 999999 : toScore(matches[matches.length - 1]);
+  return { start, end };
+}
+
+function sortByTimeframeDesc<T extends { timeframe?: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const ra = parseTimeframeRange(a.timeframe);
+    const rb = parseTimeframeRange(b.timeframe);
+    if (rb.end !== ra.end) return rb.end - ra.end;
+    return rb.start - ra.start;
+  });
+}
+
+const INITIAL_PROJECTS = sortByTimeframeDesc(PROJECTS_DATA.map(coffeeCopy));
+const INITIAL_EXPERIMENTS_SORTED = sortByTimeframeDesc(INITIAL_EXPERIMENTS);
 
 const DEFAULT_BRAIN_NODES: BrainNode[] = [
   {
@@ -188,7 +236,7 @@ const INITIAL_IDEAS: IdeaItem[] = [
 const ADMIN_UID = 'EotzASTeeKa5ObQKKuWdkoIZbnu2';
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
-  const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS);
+  const [experiments, setExperiments] = useState<ExperimentItem[]>(INITIAL_EXPERIMENTS_SORTED);
 
   const [aboutSummary, setAboutSummary] = useState<AboutSummary>(INITIAL_ABOUT_SUMMARY);
   const [timelineData, setTimelineData] = useState<TimelineItem[]>(INITIAL_TIMELINE);
@@ -240,7 +288,10 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           setProjects(INITIAL_PROJECTS);
         } else {
           const items: ProjectItem[] = snapshot.docs.map((d) => coffeeCopy(d.data() as ProjectItem));
-          setProjects(items);
+          if (!items.some((p) => p.id === HUYI_XIAOZAO_PROJECT.id)) {
+            items.push(HUYI_XIAOZAO_PROJECT);
+          }
+          setProjects(sortByTimeframeDesc(items));
         }
       },
       (error) => {
@@ -258,7 +309,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       experimentsRef,
       async (snapshot) => {
         if (snapshot.empty) {
-          setExperiments(INITIAL_EXPERIMENTS);
+          setExperiments(INITIAL_EXPERIMENTS_SORTED);
         } else {
           const items = snapshot.docs.map((d) => {
             const experiment = d.data() as ExperimentItem;
@@ -285,9 +336,23 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             if (experiment.id === 'shatter-reconstruct') {
               return { ...experiment, ...SHATTER_RECONSTRUCT_PATCH };
             }
+            if (TOY_INTRO_PATCHES[experiment.id]) {
+              return {
+                ...experiment,
+                ...TOY_INTRO_PATCHES[experiment.id],
+                links: experiment.links?.length ? experiment.links : TOY_INTRO_PATCHES[experiment.id].links,
+                mediaItems: experiment.mediaItems?.length
+                  ? experiment.mediaItems
+                  : TOY_INTRO_PATCHES[experiment.id].mediaItems,
+              };
+            }
             return experiment;
           });
-          setExperiments(items);
+          if (!items.some((e) => e.id === 'voice-purifier')) {
+            const voicePurifier = INITIAL_EXPERIMENTS.find((e) => e.id === 'voice-purifier');
+            if (voicePurifier) items.push(voicePurifier);
+          }
+          setExperiments(sortByTimeframeDesc(items));
         }
       },
       (error) => {

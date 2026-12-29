@@ -81,6 +81,111 @@ export const SHATTER_RECONSTRUCT_PATCH = {
   ],
 };
 
+export const TOY_INTRO_PATCHES: Record<string, Partial<ExperimentItem>> = {
+  fangyangde: {
+    links: [
+      {
+        id: 'fangyangde-download',
+        label: '打开桌面牧场下载页',
+        url: 'https://1569601841-cloud.github.io/fangyangde-mac/',
+      },
+    ],
+    mediaItems: [
+      {
+        id: 'fy-web',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/fangyangde/web.jpg`,
+        alt: '桌面牧场官网与桌面交互预览',
+        caption: '桌面牧场官网与交互说明',
+      },
+      {
+        id: 'fy-collie',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/fangyangde/collie.jpg`,
+        alt: '边牧巡逻实机渲染',
+        caption: '牧羊犬实机渲染',
+      },
+      {
+        id: 'fy-whistle',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/fangyangde/whistle.jpg`,
+        alt: '吹哨集合小羊实机渲染',
+        caption: '吹哨集合文件羊群',
+      },
+    ],
+  },
+  moyushi: {
+    links: [
+      {
+        id: 'moyushi-play',
+        label: '打开摸鱼诗在线玩',
+        url: 'https://keyboard-fishing.vercel.app/',
+      },
+    ],
+    mediaItems: [
+      {
+        id: 'my-cover',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/moyushi/cover.jpg`,
+        alt: '摸鱼诗展示封面',
+        caption: '假装在打字，其实在键盘里钓鱼凑诗',
+      },
+    ],
+  },
+  fanchu: {
+    links: [
+      {
+        id: 'fanchu-play',
+        label: '打开把这些都喂给羊',
+        url: 'https://1569601841-cloud.github.io/sheep-garden/',
+      },
+    ],
+    mediaItems: [
+      {
+        id: 'fc-shot-1',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/fanchu/shot-1.jpg`,
+        alt: '把这些都喂给羊画面 1',
+      },
+      {
+        id: 'fc-shot-2',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/fanchu/shot-2.jpg`,
+        alt: '把这些都喂给羊画面 2',
+      },
+    ],
+    caseLayout: [
+      { id: 'fc-shot-1', half: true },
+      { id: 'fc-shot-2', half: true },
+    ],
+  },
+  'brain-bus': {
+    links: [
+      {
+        id: 'brain-bus-download',
+        label: '打开大脑巴士下载页',
+        url: BRAIN_BUS_DOWNLOAD_URL,
+      },
+    ],
+    mediaItems: [
+      {
+        id: 'bb-desktop',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/brain-bus/desktop.jpg`,
+        alt: '大脑巴士桌面端界面',
+        caption: '桌面端行程与席位界面',
+      },
+      {
+        id: 'bb-journey',
+        type: 'image',
+        url: `${import.meta.env.BASE_URL}project-media/brain-bus/journey.jpg`,
+        alt: '大脑巴士行程记录视图',
+        caption: '每日行程与发车记录',
+      },
+    ],
+  },
+};
+
 export const EXPERIMENTS_DATA: ExperimentItem[] = [
   {
     "id": "fangyangde",
@@ -103,7 +208,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": `${import.meta.env.BASE_URL}play-covers/fangyangde-v2.png`,
     "externalUrl": "https://1569601841-cloud.github.io/fangyangde-mac/",
-    "mediaItems": []
+    ...TOY_INTRO_PATCHES.fangyangde
   },
   {
     "id": "moyushi",
@@ -126,7 +231,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": `${import.meta.env.BASE_URL}play-covers/moyushi-v2.png`,
     "externalUrl": "https://keyboard-fishing.vercel.app/",
-    "mediaItems": []
+    ...TOY_INTRO_PATCHES.moyushi
   },
   {
     "id": "fanchu",
@@ -149,7 +254,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": `${import.meta.env.BASE_URL}play-covers/sheep-v2.png`,
     "externalUrl": "https://1569601841-cloud.github.io/sheep-garden/",
-    "mediaItems": []
+    ...TOY_INTRO_PATCHES.fanchu
   },
   {
     "id": "brain-bus",
@@ -172,7 +277,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "demoType": "photo_gallery",
     "coverImage": `${import.meta.env.BASE_URL}play-covers/brainbus-v2.png`,
     "externalUrl": BRAIN_BUS_DOWNLOAD_URL,
-    "mediaItems": []
+    ...TOY_INTRO_PATCHES['brain-bus']
   },
   {
     "tags": [

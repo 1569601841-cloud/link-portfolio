@@ -128,8 +128,12 @@
 }
 
 .case-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-top: 28px;
   background: var(--lime);
+  color: var(--ink);
   padding: 14px 24px;
   border-radius: 30px;
   font-weight: 650;
@@ -213,6 +217,73 @@
   margin-right: 8px;
 }
 
+.case-links-featured {
+  width: 100%;
+  margin-top: clamp(28px, 4vw, 60px);
+}
+
+.case-links a.case-link-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  border: var(--case-line);
+  background: #fff;
+  overflow: hidden;
+}
+
+.case-link-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #111;
+}
+
+.case-links a.case-link-card .case-link-media img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  object-fit: cover;
+  aspect-ratio: auto;
+}
+
+.case-link-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .28);
+  transition: transform .2s ease;
+}
+
+.case-link-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  font-size: 17px;
+  font-weight: 650;
+  border-top: var(--case-line);
+}
+
+.case-link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: #58594e;
+}
+
 .case-notes,
 .case-keywords {
   margin-top: clamp(32px, 5vw, 72px);
@@ -245,7 +316,9 @@
 @media (hover: hover) {
   .case-toolbar svg, .case-links svg, .case-notes summary svg { transition: transform .2s ease; }
   .case-toolbar button:first-child:hover svg { transform: translateX(-5px); }
-  .case-links a:hover svg { transform: translate(3px, -3px); }
+  .case-links a:not(.case-link-card):hover svg,
+  .case-links a.case-link-card:hover .case-link-bar svg { transform: translate(3px, -3px); }
+  .case-links a.case-link-card:hover .case-link-play { transform: translate(-50%, -50%) scale(1.08); }
   .case-tags button:hover, .case-links a:hover span { text-decoration: underline var(--lime) 3px; text-underline-offset: .28em; }
   .case-demo:hover { background: var(--ink); color: var(--paper); }
 }

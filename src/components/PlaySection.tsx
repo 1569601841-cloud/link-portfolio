@@ -186,7 +186,8 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
       <AdminControlBar section="play" />
       <div className="play-shelf">
         {experiments.map((exp) => {
-          const action = exp.externalUrl ? (externalLinkLabels[exp.externalUrl] ?? '去玩') : '查看作品';
+          const directExternal = exp.id === 'midnight-island' && exp.externalUrl;
+          const action = directExternal ? (externalLinkLabels[exp.externalUrl!] ?? '阅读条漫') : '查看介绍';
           const body = (
             <>
               <PlayCover item={exp} />
@@ -194,7 +195,7 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
                 <h2>{exp.title}</h2>
                 <span>
                   {action}
-                  {exp.externalUrl ? <ArrowUpRight size={19} /> : <ArrowRight size={19} />}
+                  {directExternal ? <ArrowUpRight size={19} /> : <ArrowRight size={19} />}
                 </span>
               </div>
               <p>{exp.description}</p>
@@ -202,7 +203,7 @@ export const PlaySection: React.FC<PlaySectionProps> = ({ onSelectExperiment }) 
           );
           return (
             <article key={exp.id} className="toy" data-toy={exp.id}>
-              {exp.externalUrl ? (
+              {directExternal ? (
                 <a className="toy-link" aria-label={`${exp.title}，${action}（新窗口）`} href={exp.externalUrl} target="_blank" rel="noopener noreferrer">
                   {body}
                 </a>

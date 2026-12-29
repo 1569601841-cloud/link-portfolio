@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, Pencil, Play, Trash2 } from 'luci
 import { usePortfolio } from '../context/PortfolioContext';
 import { ExperimentItem, ProjectItem, PortfolioLink } from '../types';
 import { ProjectEditModal } from './ProjectEditModal';
-import { VesselFallDemo } from './VesselFallDemo';
 import { CaseBlock, readCaseLayout } from './caseLayout';
 import './case.css';
 
@@ -47,9 +46,29 @@ function CaseBlocks({ blocks, title, cover }: { blocks: CaseBlock[]; title: stri
 }
 
 function CaseLink({ link }: { link: PortfolioLink }) {
+  if (link.image) {
+    const isVideo = /video|视频/i.test(link.label || '');
+    return (
+      <a className="case-link-card" href={link.url.trim()} target="_blank" rel="noopener noreferrer">
+        <div className="case-link-media">
+          <img src={link.image} loading="lazy" alt={link.label || ''} onError={e => { e.currentTarget.hidden = true; }} />
+          {isVideo && (
+            <span className="case-link-play" aria-hidden>
+              <Play size={28} fill="currentColor" />
+            </span>
+          )}
+        </div>
+        <div className="case-link-bar">
+          <span>{link.label || '查看链接'}</span>
+          <span className="case-link-action">
+            {isVideo ? '点击观看视频' : '查看详情'} <ArrowUpRight size={20} aria-hidden />
+          </span>
+        </div>
+      </a>
+    );
+  }
   return (
     <a href={link.url.trim()} target="_blank" rel="noopener noreferrer">
-      {link.image && <img src={link.image} loading="lazy" alt="" onError={e => { e.currentTarget.hidden = true; }} />}
       <span>{link.label || '查看链接'}</span>
       <ArrowUpRight size={20} aria-hidden />
     </a>
@@ -85,7 +104,6 @@ type ReaderProps = Pick<ProjectModalProps, 'onClose' | 'onTagClick'> & { item: P
 function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
   const { isAdminMode, deleteProject, deleteExperiment } = usePortfolio();
   const [editing, setEditing] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const reader = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -103,11 +121,13 @@ function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
   }
   const intro = 'category' in item ? item.summary : item.description;
   const [firstPart, ...restOfTitle] = item.title.split('：');
-  const isBrandFirst = ['星巴克专星送', '天然百利'].includes(firstPart) && restOfTitle.length > 0;
-  const headline = isBrandFirst ? restOfTitle.join('：') : firstPart;
-  const subtitle = isBrandFirst ? firstPart : restOfTitle.join('：');
+  const headline = firstPart;
+  const subtitle = restOfTitle.join('：');
   const storyTitle = project?.heroTitle || (item.id === 'sbux-passwords' && project?.solution?.match(/如(“[^”]+”)/)?.[1]);
-  const isDemo = 'demoType' in item && item.demoType === 'vase_shatter';
+  const leadLink = !project ? links[0] : undefined;
+  const restLinks = leadLink ? links.slice(1) : links;
+  const featuredLinks = project ? restLinks.filter(link => link.image) : [];
+  const bottomLinks = project ? restLinks.filter(link => !link.image) : restLinks;
 
   // A native modal keeps focus in the reader and makes the page underneath inert.
   useLayoutEffect(() => {
@@ -141,11 +161,10 @@ function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
       onCancel={event => {
         event.preventDefault();
         if (editing) setEditing(false);
-        else if (demoOpen) setDemoOpen(false);
         else onClose();
       }}
     >
-      <div inert={editing || demoOpen}>
+      <div inert={editing}>
         <div className="case-toolbar">
           <button ref={closeButton} aria-label="返回列表" onClick={onClose}><ArrowLeft size={22} /> 返回</button>
           {isAdminMode && (
@@ -177,13 +196,23 @@ function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
             {subtitle && <small>{subtitle}</small>}
           </h1>
           {intro && <p className="case-intro">{intro}</p>}
-          {isDemo && <button className="case-demo" onClick={() => setDemoOpen(true)}><Play size={18} fill="currentColor" /> 点击 Po 一下 · 玩摔罐子</button>}
+          {leadLink && (
+            <a className="case-demo" href={leadLink.url.trim()} target="_blank" rel="noopener noreferrer">
+              {leadLink.label || '查看新版'} <ArrowUpRight size={18} aria-hidden />
+            </a>
+          )}
 
           {lead && <CaseBlocks blocks={[lead]} title={item.title} cover={cover} />}
           {project?.solution && (
             <div className="case-story">
               {storyTitle && <h2>{storyTitle}</h2>}
               <p>{project.solution}</p>
+            </div>
+          )}
+
+          {featuredLinks.length > 0 && (
+            <div className="case-links case-links-featured">
+              {featuredLinks.map(link => <CaseLink key={link.id} link={link} />)}
             </div>
           )}
 
@@ -194,9 +223,9 @@ function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
             </div>
           )}
           <CaseBlocks blocks={rest} title={item.title} cover={cover} />
-          {links.length > 0 && (
+          {bottomLinks.length > 0 && (
             <div className="case-links">
-              {links.map(link => <CaseLink key={link.id} link={link} />)}
+              {bottomLinks.map(link => <CaseLink key={link.id} link={link} />)}
             </div>
           )}
           {project ? <ProjectNotes project={project} onTagClick={onTagClick} /> : (
@@ -214,7 +243,6 @@ function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
           onDeleted={onClose}
         />
       )}
-      {demoOpen && <VesselFallDemo onClose={() => setDemoOpen(false)} />}
     </dialog>
   );
 }
