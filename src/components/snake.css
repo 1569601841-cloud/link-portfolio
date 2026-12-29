@@ -289,9 +289,6 @@
   font: 600 14px/1 var(--mono);
   margin-left: 8px;
 }
-.touch-tip {
-  display: none;
-}
 .cleared {
   background: var(--ink);
   color: var(--paper);
@@ -376,14 +373,6 @@
   color: var(--ink);
   gap: 22px;
   padding: 6px 12px;
-}
-@media (pointer: coarse), (max-width: 680px) {
-  .touch-tip {
-    display: inline;
-  }
-  .mouse-tip {
-    display: none;
-  }
 }
 @media (max-width: 680px) {
   .snake-hero {
@@ -562,20 +551,12 @@
   .snack-story {
     width: 44vw;
   }
-  .snake-hero:has(.snack-story) :is(.mouse-tip, .touch-tip) {
+  .snake-hero:has(.snack-story) .snake-tip {
     display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mouse-tip {
-    display: none;
-  }
-  .touch-tip {
-    display: inline;
   }
 }
 @media (max-width: 360px) {
-  .game-controls .touch-tip {
+  .game-controls .snake-tip {
     display: none;
   }
 }
