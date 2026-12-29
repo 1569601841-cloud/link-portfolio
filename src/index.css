@@ -223,14 +223,9 @@ summary {
 .masthead nav button:is([aria-current], :hover)::before {
   scale: 1;
 }
-.sound-control,
 .menu-control {
   width: 44px;
 }
-.sound-control {
-  margin-right: -11px;
-}
-.sound-control:hover,
 .menu-control:hover {
   color: #477700;
 }
@@ -288,9 +283,6 @@ summary {
   }
   .brand {
     font-size: 18px;
-  }
-  .masthead .sound-control {
-    margin: 0;
   }
   .masthead .menu-control {
     display: flex;

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Menu, X, Download, Volume2, VolumeX } from 'lucide-react';
+import { Menu, X, Download } from 'lucide-react';
 import { NavTab } from '../types';
-import { toggleAudioMute, getAudioMuteState } from '../utils/soundEffects';
 import { downloadResumePdf } from '../utils/downloadResume';
 
 interface HeaderProps {
@@ -17,7 +16,6 @@ const navItems = [
 ] as const;
 
 export function Header({ activeTab, setActiveTab }: HeaderProps) {
-  const [muted, setMuted] = useState(getAudioMuteState);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -49,14 +47,6 @@ export function Header({ activeTab, setActiveTab }: HeaderProps) {
           PDF 简历下载 <Download size={16} />
         </button>
       </nav>
-      <button
-        className="sound-control"
-        onClick={() => setMuted(toggleAudioMute())}
-        aria-label={muted ? '开启音效' : '关闭音效'}
-        title={muted ? '开启音效' : '关闭音效'}
-      >
-        {muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
-      </button>
       <button
         className="menu-control"
         aria-label={open ? '关闭菜单' : '打开菜单'}
