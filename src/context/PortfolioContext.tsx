@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectItem, ExperimentItem, AboutSummary, TimelineItem, SkillGroup, BrainNode, BookItem, MiniEssay, MindQuestion, MindComment, EasterEggItem, IdeaItem } from '../types';
-import { PROJECTS_DATA as INITIAL_PROJECTS } from '../data/projectsData';
+import { PROJECTS_DATA } from '../data/projectsData';
 import { BRAIN_BUS_DOWNLOAD_URL, EXPERIMENTS_DATA as INITIAL_EXPERIMENTS, MIDNIGHT_ISLAND_LINK_AND_COVER } from '../data/experimentsData';
 import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELINE, SKILL_GROUPS as INITIAL_SKILLS } from '../data/aboutData';
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
@@ -8,6 +8,27 @@ import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
 import { db, auth } from '../lib/firebase';
 import { collection, onSnapshot, doc, setDoc, deleteDoc, writeBatch } from 'firebase/firestore';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+
+// The original seed and existing documents both use the old coffee terminology.
+function coffeeCopy(project: ProjectItem): ProjectItem {
+  if (project.id !== 'sbux-passwords') return project;
+  const wording = (text: string) => text
+    .replaceAll('口令暗号', '口令')
+    .replaceAll('暗号逻辑', '互动逻辑')
+    .replaceAll('“周一接头暗号”登上', '周一口令活动登上')
+    .replaceAll('接头暗号', '口令')
+    .replaceAll('隐藏隐藏折扣', '隐藏折扣');
+  return {
+    ...project,
+    summary: wording(project.summary || ''),
+    solution: wording(project.solution || ''),
+    quote: project.quote && wording(project.quote),
+    deliverables: project.deliverables?.map(wording),
+    impact: (project.impact || []).map(wording),
+  };
+}
+
+const INITIAL_PROJECTS = PROJECTS_DATA.map(coffeeCopy);
 
 const DEFAULT_BRAIN_NODES: BrainNode[] = [
   {
@@ -211,7 +232,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         if (snapshot.empty) {
           setProjects(INITIAL_PROJECTS);
         } else {
-          const items: ProjectItem[] = snapshot.docs.map((d) => d.data() as ProjectItem);
+          const items: ProjectItem[] = snapshot.docs.map((d) => coffeeCopy(d.data() as ProjectItem));
           setProjects(items);
         }
       },
@@ -234,6 +255,10 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         } else {
           const items = snapshot.docs.map((d) => {
             const experiment = d.data() as ExperimentItem;
+            const legacy = 'https://1569601841-cloud.github.io/link-portfolio/play-covers/';
+            if (experiment.coverImage?.startsWith(legacy)) {
+              experiment.coverImage = import.meta.env.BASE_URL + 'play-covers/' + experiment.coverImage.slice(legacy.length);
+            }
             if (experiment.id === 'brain-bus' && experiment.externalUrl === 'https://1569601841-cloud.github.io/brain-bus/') {
               return { ...experiment, externalUrl: BRAIN_BUS_DOWNLOAD_URL };
             }
@@ -385,7 +410,6 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   const saveIdea = async (idea: IdeaItem): Promise<boolean> => {
-    setIdeas((prev) => [idea, ...prev]);
     try {
       await setDoc(doc(db, 'ideas', idea.id), stripUndefined(idea));
       return true;

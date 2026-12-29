@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { ProjectItem, ExperimentItem, ProjectMediaItem, PortfolioLink } from '../types';
-import { X, Save, Image as ImageIcon, Plus, Trash2, CheckCircle2, Upload } from 'lucide-react';
+import { CaseBlock, readCaseLayout, writeCaseLayout } from './caseLayout';
+import { X, Save, Plus, Trash2, CheckCircle2, Upload } from 'lucide-react';
 import { playClickSound } from '../utils/soundEffects';
 import { storage } from '../lib/firebase';
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
@@ -11,6 +12,7 @@ interface ProjectEditModalProps {
   onClose: () => void;
   editType: 'project' | 'experiment';
   initialItem?: ProjectItem | ExperimentItem | null;
+  onDeleted?: () => void;
 }
 
 export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
@@ -18,6 +20,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
   onClose,
   editType,
   initialItem,
+  onDeleted,
 }) => {
   const { saveProject, saveExperiment, deleteProject, deleteExperiment } = usePortfolio();
 
@@ -41,7 +44,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
   const [pQuote, setPQuote] = useState('');
   const [pTags, setPTags] = useState('');
   const [pCoverImage, setPCoverImage] = useState('');
-  const [pMediaItems, setPMediaItems] = useState<ProjectMediaItem[]>([]);
+  const [blocks, setBlocks] = useState<CaseBlock[]>([]);
 
   // Experiment Form State
   const [eSubtitle, setESubtitle] = useState('');
@@ -61,6 +64,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
 
   useEffect(() => {
     if (initialItem) {
+      setBlocks(readCaseLayout(initialItem));
       setPId(initialItem.id);
       setPTitle(initialItem.title || '');
       setPEmoji(initialItem.emoji || '💡');
@@ -82,7 +86,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         setPDeliverables(proj.deliverables && proj.deliverables.length > 0 ? proj.deliverables : ['']);
         setPQuote(proj.quote || '');
         setPCoverImage(proj.coverImage || '');
-        setPMediaItems(proj.mediaItems || []);
         setLinks(proj.links && proj.links.length > 0 ? proj.links : []);
       } else {
         // Experiment
@@ -93,7 +96,6 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         setEHeroHighlight(exp.heroHighlight || '');
         setEDescription(exp.description || '');
         setPCoverImage(exp.coverImage || '');
-        setPMediaItems(exp.mediaItems || []);
         setLinks(exp.links && exp.links.length > 0 ? exp.links : []);
       }
     } else {
@@ -116,7 +118,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       setPQuote('');
       setPTags('商业策划, 品牌营销');
       setPCoverImage('');
-      setPMediaItems([]);
+      setBlocks([]);
       setESubtitle('AIGC 实验原型');
       setETimeframe('2026');
       setEHeroTitle('');
@@ -195,7 +197,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       }
 
       if (uploadedItems.length > 0) {
-        setPMediaItems((prev) => [...prev, ...uploadedItems]);
+        setBlocks((prev) => [...prev, ...uploadedItems]);
       }
     } catch (error) {
       console.error('[Upload] Failed:', error);
@@ -215,14 +217,19 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       return;
     }
 
+    let parsed: URL;
     try {
-      new URL(url);
+      parsed = new URL(url);
     } catch {
       setMediaUrlError('请输入有效的网址');
       return;
     }
 
-    const isVideo = /\.(mp4|webm|ogg)$/i.test(url) || url.includes('video') || url.includes('youtu');
+    if (!['https:', 'http:'].includes(parsed.protocol)) {
+      setMediaUrlError('请使用 HTTPS 或 HTTP 链接');
+      return;
+    }
+    const isVideo = /\.(mp4|webm|ogg|mov|m4v)$/i.test(parsed.pathname) || url.includes('video') || url.includes('youtu');
     const newItem: ProjectMediaItem = {
       id: `media-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       type: isVideo ? 'video' : 'image',
@@ -230,13 +237,13 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       alt: pTitle || '项目媒体',
     };
 
-    setPMediaItems((prev) => [...prev, newItem]);
+    setBlocks((prev) => [...prev, newItem]);
     setMediaUrlInput('');
     setMediaUrlError('');
   };
 
-  const removeMediaItem = (id: string) => {
-    setPMediaItems((prev) => prev.filter((item) => item.id !== id));
+  const removeBlock = (id: string) => {
+    setBlocks((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -263,8 +270,8 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
     }
   };
 
-  const moveMediaItem = (from: number, to: number) => {
-    setPMediaItems((prev) => {
+  const moveBlock = (from: number, to: number) => {
+    setBlocks((prev) => {
       const next = [...prev];
       const [moved] = next.splice(from, 1);
       next.splice(to, 0, moved);
@@ -315,9 +322,11 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const layout = writeCaseLayout(blocks);
     let ok = false;
     if (editType === 'project') {
       const projectData: ProjectItem = {
+        ...(initialItem && 'category' in initialItem ? initialItem : {}),
         id: pId || `proj-${Date.now()}`,
         title: pTitle || '未命名项目',
         category: pCategory,
@@ -325,22 +334,24 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         timeframe: pTimeframe || '2026',
         tags: tagArray.length > 0 ? tagArray : ['商业项目'],
         emoji: pEmoji || '☕',
-        color: '#8ACE00',
-        summary: pSummary || '项目简述...',
+        color: initialItem && 'category' in initialItem ? initialItem.color : '#8ACE00',
+        summary: pSummary,
         heroTitle: pHeroTitle.trim() || undefined,
         heroHighlight: pHeroHighlight.trim() || undefined,
-        background: pBackground || '项目背景...',
-        solution: pSolution || '解决方案...',
+        background: pBackground,
+        solution: pSolution,
         impact: pImpact.filter((i) => i.trim() !== ''),
         deliverables: pDeliverables.filter((d) => d.trim() !== ''),
         quote: pQuote,
         coverImage: pCoverImage || '',
-        mediaItems: pMediaItems,
+        ...layout,
         links: links.filter((l) => l.url.trim() !== ''),
       };
       ok = await saveProject(projectData);
     } else {
+      const original = initialItem && 'demoType' in initialItem ? initialItem : null;
       const expData: ExperimentItem = {
+        ...original,
         id: pId || `exp-${Date.now()}`,
         title: pTitle || '未命名实验',
         subtitle: eSubtitle || 'AIGC 原型',
@@ -348,12 +359,12 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
         heroTitle: eHeroTitle.trim() || undefined,
         heroHighlight: eHeroHighlight.trim() || undefined,
         tags: tagArray.length > 0 ? tagArray : ['AIGC实验'],
-        description: eDescription || '实验描述...',
+        description: eDescription,
         emoji: pEmoji || '🧪',
-        techStack: [],
-        demoType: 'voice_purifier',
+        techStack: original?.techStack ?? [],
+        demoType: original?.demoType ?? 'voice_purifier',
         coverImage: pCoverImage || '',
-        mediaItems: pMediaItems,
+        ...layout,
         links: links.filter((l) => l.url.trim() !== ''),
       };
       ok = await saveExperiment(expData);
@@ -390,7 +401,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
             onClose();
           }}
           title="关闭"
-          className="absolute -top-14 right-0 sm:top-0 sm:left-[calc(100%+90px)] z-30 w-10 h-10 bg-white hover:bg-[#8ACE00] text-[#111111] rounded-full flex items-center justify-center transition-all text-base font-mono font-bold shadow-lg cursor-pointer hover:scale-105 shrink-0"
+          className="absolute top-3 right-3 z-30 w-11 h-11 bg-white hover:bg-[#8ACE00] text-[#111111] rounded-full flex items-center justify-center transition-all text-base font-mono font-bold shadow-lg cursor-pointer hover:scale-105 shrink-0"
         >
           ✕
         </button>
@@ -571,7 +582,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
             {/* Media Upload / URL */}
             <div className="space-y-3">
               <label className="block text-xs font-mono font-bold text-gray-700 uppercase">
-                内页展示图 Media Gallery（支持图片/视频，可手动排序）
+                项目内页排版
               </label>
               <div className="flex flex-col gap-3">
                 <div className="flex flex-col sm:flex-row gap-2">
@@ -616,53 +627,70 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
                 </div>
               </div>
 
+              <button
+                type="button"
+                onClick={() => setBlocks(prev => [...prev, { type: 'text', id: `text-${Date.now()}-${prev.length}`, text: '' }])}
+                className="text-sm font-bold underline underline-offset-4"
+              >
+                + 添加文字
+              </button>
+              <p className="text-xs text-gray-600 leading-relaxed">
+                连续两项选择「半宽」即可并排展示。单独一项或手机上会自动铺满一行。视频请使用可播放的直链。
+              </p>
+
               {(uploadError || mediaUrlError) && (
                 <p className="text-xs font-mono text-red-600">{uploadError || mediaUrlError}</p>
               )}
 
-              {pMediaItems.length > 0 && (
-                <div className="space-y-2">
-                  {pMediaItems.map((item, index) => (
-                    <div key={item.id} className="flex items-center gap-2 rounded-lg border border-[#E5E5E0] bg-[#F9F9F6] p-2">
-                      {/* Thumbnail Preview */}
-                      {item.type === 'image' && (
-                        <img
-                          src={item.url}
-                          alt=""
-                          className="w-10 h-10 rounded-md object-cover border border-[#E5E5E0] shrink-0 bg-white"
-                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                        />
-                      )}
-                      <span className="text-[10px] font-mono font-bold text-[#659900]">#{index + 1}</span>
-                      <span className="text-[10px] font-mono font-bold uppercase rounded-full bg-[#111111] text-white px-2 py-0.5">
-                        {item.type === 'video' ? 'VIDEO' : 'IMAGE'}
-                      </span>
-                      <span className="flex-1 text-xs text-[#111111] truncate">{item.url}</span>
-                      <button
-                        type="button"
-                        onClick={() => moveMediaItem(index, Math.max(0, index - 1))}
-                        className="px-2 py-1 text-[10px] font-mono font-bold rounded-md bg-white border border-[#E5E5E0]"
-                      >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveMediaItem(index, Math.min(pMediaItems.length - 1, index + 1))}
-                        className="px-2 py-1 text-[10px] font-mono font-bold rounded-md bg-white border border-[#E5E5E0]"
-                      >
-                        ↓
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => removeMediaItem(item.id)}
-                        className="p-1 text-red-600"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
+              {blocks.map((item, index) => (
+                <div key={item.id} className="rounded-lg border border-[#E5E5E0] p-3 space-y-2">
+                  <div className="flex items-center gap-1.5 flex-wrap text-sm">
+                    <span className="mr-auto">{index + 1} · {item.type === 'text' ? '文字' : item.type === 'video' ? '视频' : '图片'}</span>
+                    <select
+                      aria-label={`第${index + 1}项宽度`}
+                      className="px-1 py-2 bg-[#F5F5F0] rounded"
+                      value={item.half ? 'half' : 'full'}
+                      onChange={e => {
+                        const half = e.target.value === 'half';
+                        setBlocks(prev => prev.map(block => block.id === item.id ? { ...block, half } : block));
+                      }}
+                    >
+                      <option value="full">整行</option>
+                      <option value="half">半宽</option>
+                    </select>
+                    <button
+                      type="button" aria-label="上移" disabled={index === 0}
+                      className="p-2 disabled:opacity-25"
+                      onClick={() => moveBlock(index, index - 1)}
+                    >↑</button>
+                    <button
+                      type="button" aria-label="下移" disabled={index === blocks.length - 1}
+                      className="p-2 disabled:opacity-25"
+                      onClick={() => moveBlock(index, index + 1)}
+                    >↓</button>
+                    <button type="button" aria-label="移除" onClick={() => removeBlock(item.id)} className="p-2 text-red-600">
+                      <X size={16} />
+                    </button>
+                  </div>
+                  {item.type === 'text' ? (
+                    <textarea
+                      rows={3}
+                      placeholder="输入一段文字"
+                      value={item.text}
+                      className="block w-full text-sm p-2 bg-[#F5F5F0] rounded"
+                      onChange={e => {
+                        const text = e.target.value;
+                        setBlocks(prev => prev.map(block => block.id === item.id ? { ...item, text } : block));
+                      }}
+                    />
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      {item.type === 'image' && <img src={item.url} alt="" className="w-12 h-12 rounded object-cover" />}
+                      <span className="flex-1 text-xs truncate">{item.url}</span>
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
+              ))}
             </div>
 
             {/* Related Links */}
@@ -968,18 +996,15 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
               {initialItem ? (
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     playClickSound();
-                    if (confirmDelete) {
-                      if (editType === 'project') {
-                        deleteProject(initialItem.id);
-                      } else {
-                        deleteExperiment(initialItem.id);
-                      }
-                      onClose();
-                    } else {
+                    if (!confirmDelete) {
                       setConfirmDelete(true);
+                      return;
                     }
+                    const remove = editType === 'project' ? deleteProject : deleteExperiment;
+                    if (await remove(initialItem.id)) (onDeleted ?? onClose)();
+                    else setUploadError('删除失败，请稍后重试');
                   }}
                   className={`px-4 py-2.5 font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
                     confirmDelete
@@ -1006,6 +1031,7 @@ export const ProjectEditModal: React.FC<ProjectEditModalProps> = ({
                 </button>
                 <button
                   type="submit"
+                  disabled={isUploadingMedia}
                   className="px-6 py-2.5 bg-[#8ACE00] hover:bg-[#7BB800] text-[#111111] font-mono text-xs font-bold rounded-lg transition-colors flex items-center gap-2 shadow-xs cursor-pointer"
                 >
                   <Save className="w-4 h-4" />

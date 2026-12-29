@@ -10,6 +10,7 @@ interface VesselFallDemoProps {
 export const VesselFallDemo: React.FC<VesselFallDemoProps> = ({ onClose }) => {
   const hostRef = useRef<HTMLDivElement>(null);
   const instanceRef = useRef<any>(null);
+  const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
@@ -47,13 +48,6 @@ export const VesselFallDemo: React.FC<VesselFallDemoProps> = ({ onClose }) => {
     onClose();
   }, [onClose]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [handleClose]);
 
   return (
     <div
@@ -63,7 +57,8 @@ export const VesselFallDemo: React.FC<VesselFallDemoProps> = ({ onClose }) => {
       <style>{`
         .vessel-fall-host canvas {
           display: block;
-          max-width: min(450px, 92vw);
+          max-width: min(450px, 92vw, calc((100dvh - 110px) * .75));
+          touch-action: none;
           height: auto;
           border-radius: 6px;
           box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
@@ -73,6 +68,7 @@ export const VesselFallDemo: React.FC<VesselFallDemoProps> = ({ onClose }) => {
       <div className="relative flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={handleClose}
+          autoFocus
           title="关闭 (Esc)"
           className="absolute -top-12 right-0 w-10 h-10 bg-white hover:bg-[#8ACE00] text-[#111111] rounded-full flex items-center justify-center transition-all text-base font-mono font-bold shadow-lg cursor-pointer hover:scale-105 z-10"
         >
@@ -90,7 +86,12 @@ export const VesselFallDemo: React.FC<VesselFallDemoProps> = ({ onClose }) => {
           </span>
         )}
 
-        <div ref={hostRef} className="vessel-fall-host" />
+        <div ref={hostRef} className="vessel-fall-host" onPointerDown={() => setTouched(true)} />
+        {status === 'ready' && !touched && (
+          <p className="absolute inset-x-0 top-1/3 text-center text-sm text-stone-600 pointer-events-none">
+            按住生成罐子，松手摔碎它
+          </p>
+        )}
       </div>
     </div>
   );

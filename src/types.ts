@@ -10,6 +10,13 @@ export interface ProjectMediaItem {
   caption?: string;
 }
 
+// Entries without text reference a mediaItems ID. Older exports can omit this list.
+export interface CaseLayoutEntry {
+  id: string;
+  text?: string;
+  half: boolean;
+}
+
 export interface PortfolioLink {
   id: string;
   url: string;
@@ -35,6 +42,7 @@ export interface ProjectItem {
   coverImage?: string;
   coverMediaId?: string;
   mediaItems?: ProjectMediaItem[];
+  caseLayout?: CaseLayoutEntry[];
   deliverables?: string[];
   quote?: string;
   links?: PortfolioLink[];
@@ -56,6 +64,7 @@ export interface ExperimentItem {
   coverImage?: string;
   coverMediaId?: string;
   mediaItems?: ProjectMediaItem[];
+  caseLayout?: CaseLayoutEntry[];
   links?: PortfolioLink[];
   externalUrl?: string;
 }
