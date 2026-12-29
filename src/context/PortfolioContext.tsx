@@ -265,6 +265,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             if (experiment.id === 'midnight-island') {
               return { ...experiment, ...MIDNIGHT_ISLAND_LINK_AND_COVER };
             }
+            if (experiment.id === 'fanchu' && experiment.emoji === '🐑') {
+              return { ...experiment, emoji: '🌿' };
+            }
             return experiment;
           });
           setExperiments(items);

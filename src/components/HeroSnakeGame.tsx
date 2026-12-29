@@ -22,6 +22,7 @@ interface Snack {
 interface HeroProps {
   onSelectProject: (id: string) => void;
   onScrollToAbout: () => void;
+  entranceTrigger?: number;
 }
 
 function snackJitter(id: string, seed: number): CSSProperties {
@@ -35,7 +36,7 @@ function snackJitter(id: string, seed: number): CSSProperties {
   } as CSSProperties;
 }
 
-export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
+export function HeroSnakeGame({ onSelectProject, onScrollToAbout, entranceTrigger = 0 }: HeroProps) {
   const { projects, experiments, easterEggs, isAdminMode, setIsAdminMode } = usePortfolio();
   const [roundSeed, setRoundSeed] = useState(() => Math.random());
   const snacks = useMemo(() => {
@@ -75,6 +76,7 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   const front = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof mountSnake> | null>(null);
   const linkTimer = useRef<number | null>(null);
+  const prevTrigger = useRef(entranceTrigger);
   const remaining = snacks.filter((p) => !eaten.includes(p.id));
   const score = snacks.length - remaining.length;
   const finished = !remaining.length && score > 0;
@@ -138,6 +140,12 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   useLayoutEffect(() => {
     game.current?.setScore(score);
   }, [score]);
+  useEffect(() => {
+    if (entranceTrigger !== prevTrigger.current) {
+      prevTrigger.current = entranceTrigger;
+      game.current?.replayEntrance();
+    }
+  }, [entranceTrigger]);
   useEffect(() => {
     if (!last) return;
     const timer = window.setTimeout(() => setLast(null), 5200);

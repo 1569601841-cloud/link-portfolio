@@ -480,6 +480,19 @@ export function mountSnake(
       entrance = false;
       layout();
     },
+    replayEntrance() {
+      if (minimal.matches || !trail.length) return;
+      pan();
+      target = pointerStart = null;
+      activeTouchId = null;
+      soughtFood = undefined;
+      resting = false;
+      choosePose();
+      trail = destination.slice();
+      thickness = desiredWidth;
+      started = 0;
+      entrance = true;
+    },
     dispose() {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();

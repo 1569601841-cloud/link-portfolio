@@ -59,7 +59,7 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "title": "把这些都喂给羊",
     "subtitle": "文字玩具",
     "timeframe": "2026.10 - 2026.12",
-    "emoji": "🐑",
+    "emoji": "🌿",
     "tags": [
       "文字交互",
       "小玩具",

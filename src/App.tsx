@@ -39,6 +39,7 @@ function PortfolioApp() {
   const { tab, id, tag } = page;
   const { projects, experiments } = usePortfolio();
   const [mindUnlocked, setMindUnlocked] = useState(false);
+  const [homeEntranceCount, setHomeEntranceCount] = useState(0);
   const mindClicks = useRef<number[]>([]);
   const item = id && [...projects, ...experiments].find((entry) => entry.id === id);
 
@@ -108,6 +109,12 @@ function PortfolioApp() {
       mindClicks.current = [...mindClicks.current.filter((t) => now - t < 1000), now];
       if (mindClicks.current.length >= 3) setMindUnlocked(true);
     }
+    if (target === 'home') {
+      window.scrollTo(0, 0);
+      navigate('home');
+      if (tab === 'home') setHomeEntranceCount((c) => c + 1);
+      return;
+    }
     navigate(target);
   }
 
@@ -122,7 +129,11 @@ function PortfolioApp() {
         <main key={tab}>
           {tab === 'home' && (
             <div className="snake-home">
-              <HeroSnakeGame onSelectProject={openItem} onScrollToAbout={() => selectTab('about')} />
+              <HeroSnakeGame
+                onSelectProject={openItem}
+                onScrollToAbout={() => selectTab('about')}
+                entranceTrigger={homeEntranceCount}
+              />
               <Featured onSelectProject={openItem} onAll={() => selectTab('work')} />
             </div>
           )}
