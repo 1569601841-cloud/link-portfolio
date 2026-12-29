@@ -163,7 +163,17 @@ function CaseReader({ item, onClose, onTagClick }: ReaderProps) {
             {project?.clientOrOrg && <span>{project.clientOrOrg}</span>}
           </div>
           <h1 id="case-title" aria-label={item.title} style={!cover ? coverTransition : undefined}>
-            <span>{headline}</span>
+            <span>
+              {headline}
+              <span className="case-face" aria-hidden="true">
+                <svg viewBox="0 0 180 110">
+                  <path d="M106 65 Q126 70 148 64 L166 71 M148 64 L162 51" fill="none" stroke="#fa503a" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                  <ellipse cx="59" cy="55" rx="59" ry="54" fill="var(--lime)" />
+                  <ellipse cx="55" cy="50" rx="8" ry="14" fill="black" />
+                  <ellipse cx="89" cy="50" rx="8" ry="14" fill="black" />
+                </svg>
+              </span>
+            </span>
             {subtitle && <small>{subtitle}</small>}
           </h1>
           {intro && <p className="case-intro">{intro}</p>}

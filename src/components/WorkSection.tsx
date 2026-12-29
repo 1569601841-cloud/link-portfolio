@@ -93,10 +93,7 @@ export function Featured({ onSelectProject, onAll }: FeaturedProps) {
   return (
     <section id="featured" className="folio-section featured">
       <div className="folio-heading">
-        <h2>
-          Selected
-          <span className="eyes" aria-hidden="true" />
-        </h2>
+        <h2>Selected</h2>
         <button className="all-work" onClick={onAll}>
           全部作品 <ArrowRight size={21} />
         </button>

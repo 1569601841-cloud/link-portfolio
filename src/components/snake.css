@@ -1,10 +1,14 @@
+.snake-home {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
 .snake-hero {
   height: calc(100svh - var(--mast));
-  min-height: clamp(535px, 43vw, 760px);
+  min-height: max(535px, 48vw);
   display: flex;
   flex-direction: column;
   position: relative;
-  isolation: isolate;
   background-color: var(--paper);
   background-image: radial-gradient(#27281726 0.8px, transparent 0.95px);
   background-size: 23px 23px;
@@ -26,10 +30,20 @@
 }
 .snake-stage canvas {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   width: 100%;
-  height: 100%;
   pointer-events: none;
+}
+.snake-stage canvas:last-of-type {
+  z-index: 1;
+}
+.snake-stage :is(.snack, .hero-line, .hero-about),
+.snake-home .hero-tools {
+  z-index: 2;
+}
+.snake-home .snack-story {
+  z-index: 3;
 }
 .nameplate {
   position: absolute;
@@ -42,6 +56,29 @@
   word-spacing: 0.205em;
   white-space: nowrap;
   pointer-events: none;
+}
+.nameplate span {
+  display: inline-block;
+  transition: translate 0.62s var(--ease-out), -webkit-text-fill-color 0.4s;
+}
+.name-end {
+  -webkit-text-stroke: 0.009em currentColor;
+  -webkit-text-fill-color: currentColor;
+}
+.is-linked .nameplate span {
+  transition-timing-function: cubic-bezier(0.3, 1.32, 0.47, 1);
+}
+.is-linked .name-lin {
+  translate: 0.16em;
+}
+.is-linked .name-k {
+  translate: -0.211em;
+}
+.is-linked .name-end {
+  -webkit-text-fill-color: transparent;
+}
+.cleared .name-end {
+  -webkit-text-stroke-color: var(--paper);
 }
 .hero-line,
 .hero-about {
@@ -109,7 +146,7 @@
 }
 .slot-0 {
   --x: 7.5%;
-  --y: 18%;
+  --y: 15%;
   --r: -12deg;
 }
 .slot-1 {
@@ -146,6 +183,36 @@
   --x: 87%;
   --y: 94%;
   --r: -5deg;
+}
+.slot-8 {
+  --x: 18%;
+  --y: 7%;
+  --r: -8deg;
+}
+.slot-9 {
+  --x: 51%;
+  --y: 16%;
+  --r: -14deg;
+}
+.slot-10 {
+  --x: 69%;
+  --y: 7%;
+  --r: 9deg;
+}
+.slot-11 {
+  --x: 6%;
+  --y: 89%;
+  --r: -7deg;
+}
+.slot-12 {
+  --x: 44%;
+  --y: 94%;
+  --r: 13deg;
+}
+.slot-13 {
+  --x: 78%;
+  --y: 73%;
+  --r: -11deg;
 }
 .hero-tools,
 .game-controls,
@@ -298,21 +365,31 @@
 }
 @media (max-width: 680px) {
   .snake-hero {
-    min-height: 530px;
+    min-height: 490px;
     background-size: 18px 18px;
   }
-  .snake-stage {
-    overflow: hidden;
-  }
   .nameplate {
-    font-size: min(30.2vw, 21svh);
+    font-size: min(30.2vw, 18svh);
     line-height: 0.81;
     left: 48.5%;
     top: 43%;
     transform: translate(-50%, -50%);
   }
-  .nameplate span {
+  .nameplate .name-lin {
     display: block;
+    width: max-content;
+  }
+  .is-linked .name-lin {
+    translate: 0 -0.13em;
+  }
+  .is-linked .name-k {
+    translate: var(--join-x) -0.94em;
+  }
+  .is-linked .name-end {
+    translate: -0.36em 0.13em;
+  }
+  .name-end {
+    -webkit-text-stroke-width: 0.013em;
   }
   .hero-line {
     top: 77%;
@@ -354,15 +431,15 @@
   }
   .slot-0 {
     --x: 11%;
-    --y: 10%;
+    --y: 6.5%;
   }
   .slot-1 {
     --x: 42%;
-    --y: 10%;
+    --y: 6.5%;
   }
   .slot-2 {
-    --x: 63%;
-    --y: 35%;
+    --x: 28%;
+    --y: 16%;
   }
   .slot-3 {
     --x: 92%;
@@ -384,16 +461,71 @@
     --x: 91%;
     --y: 70%;
   }
+  .slot-8 {
+    --x: 7%;
+    --y: 17.5%;
+  }
+  .slot-9 {
+    --x: 89%;
+    --y: 30%;
+  }
+  .slot-10 {
+    --x: 61%;
+    --y: 5.5%;
+  }
+  .slot-11 {
+    --x: 10%;
+    --y: 94%;
+  }
+  .slot-12 {
+    --x: 35%;
+    --y: 69%;
+  }
+  .slot-13 {
+    --x: 90%;
+    --y: 92%;
+  }
   .snack {
     font-size: clamp(23px, 6.8vw, 34px);
   }
+}
+@media (max-width: 920px) {
   .snack-story {
-    bottom: 8px;
+    bottom: 7px;
+    width: min(410px, 94vw);
+  }
+  .snack-story button:first-child {
+    gap: 8px;
+    padding: 9px 0 9px 10px;
+    min-height: 64px;
+  }
+  .snack-story img,
+  .snack-story button:first-child > span:first-child {
+    width: 42px;
+    height: 42px;
+    font-size: 27px;
+  }
+  .snack-story strong {
+    font-size: 14px;
+  }
+  .snack-story small,
+  .snack-story button:disabled strong {
+    -webkit-line-clamp: 1;
+  }
+  .snack-story button:enabled small {
+    display: none;
   }
 }
 @media (max-width: 920px) and (min-width: 681px) {
+  .slot-13 {
+    --x: 74%;
+    --y: 68%;
+  }
   .snack-story {
-    bottom: 90px;
+    width: 44vw;
+  }
+  .snake-hero:has(.snack-story) :is(.mouse-tip, .touch-tip) {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

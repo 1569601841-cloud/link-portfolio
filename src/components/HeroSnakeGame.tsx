@@ -16,6 +16,12 @@ const firstRound = [
   'easter-egg-singers',
   'fangyangde',
   'zhuzhu-ip',
+  'ocean-visitor',
+  'midnight-island',
+  'easter-egg-isfp',
+  'sbux-spacetime',
+  'shatter-reconstruct',
+  'easter-egg-1786186527669',
 ];
 
 interface Snack {
@@ -68,8 +74,9 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   const remaining = snacks.filter((p) => !eaten.includes(p.id));
   const score = snacks.length - remaining.length;
   const finished = !remaining.length && score > 0;
+  const linked = cooldown !== -1 || finished;
   // Replay the bites in order. A live refresh can move previously eaten items into the queue.
-  const slots: (Snack | undefined)[] = snacks.slice(0, 8);
+  const slots: (Snack | undefined)[] = snacks.slice(0, firstRound.length);
   let queued = slots.length;
   const consumed = new Set<string>();
   for (const id of eaten) {
@@ -112,6 +119,9 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
     game.current = snake;
     return snake.dispose;
   }, []);
+  useLayoutEffect(() => {
+    game.current?.setScore(score);
+  }, [score]);
   useEffect(() => {
     if (!last) return;
     const timer = window.setTimeout(() => setLast(null), 5200);
@@ -126,10 +136,12 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   }
   return (
     <section className={'snake-hero' + (finished ? ' cleared' : '')} aria-label="林克檑的作品集">
-      <div ref={stage} className="snake-stage">
+      <div ref={stage} className={'snake-stage' + (linked ? ' is-linked' : '')}>
         <canvas ref={back} aria-hidden="true" />
         <h1 className="nameplate" aria-label="Lin Kelei">
-          <span>LIN</span> <span>KELEI</span>
+          <span className="name-lin">LIN</span>{' '}
+          <span className="name-k">K</span>
+          <span className="name-end">ELEI</span>
         </h1>
         <canvas ref={front} aria-hidden="true" />
         <div className="hero-line">
@@ -150,7 +162,7 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
                 title={food.title}
                 aria-label={'吃掉' + food.emoji + '，探索' + food.title}
                 onClick={(e) => {
-                  game.current?.feed(e.currentTarget.offsetLeft, e.currentTarget.offsetTop, score + 1);
+                  game.current?.feed(e.currentTarget.offsetLeft, e.currentTarget.offsetTop);
                   take(food.id);
                 }}
               >

@@ -121,10 +121,10 @@ function PortfolioApp() {
         <Header activeTab={tab} setActiveTab={selectTab} />
         <main key={tab}>
           {tab === 'home' && (
-            <>
+            <div className="snake-home">
               <HeroSnakeGame onSelectProject={openItem} onScrollToAbout={() => selectTab('about')} />
               <Featured onSelectProject={openItem} onAll={() => selectTab('work')} />
-            </>
+            </div>
           )}
           {tab === 'work' && (
             <WorkSection

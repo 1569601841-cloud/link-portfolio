@@ -12,7 +12,7 @@ export function CustomCursor() {
       return;
     function move(e: PointerEvent) {
       const cover = (e.target as Element).closest('[data-cover-id]');
-      element.hidden = !cover || e.pointerType !== 'mouse';
+      element.hidden = !cover || !!cover.closest('.snake-home') || e.pointerType !== 'mouse';
       if (element.hidden) return;
       element.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
     }

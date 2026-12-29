@@ -74,16 +74,40 @@
 }
 
 .case-sheet h1 {
+  --face-size: clamp(19px, .25em, 26px);
   margin: clamp(20px, 2.4vw, 42px) 0 24px;
+  padding-inline-end: max(0px, calc(1.55 * var(--face-size) - .65 * var(--gutter)));
   font: 850 clamp(42px, 6.6vw, 104px) / 1.15 var(--display);
   letter-spacing: -.055em;
   text-wrap: balance;
 }
 
-.case-sheet h1 span {
-  background: linear-gradient(transparent 80%, var(--lime) 80%, var(--lime) 95%, transparent 95%);
+.case-sheet h1 > span {
+  /* Clone both caps on each line of long titles. */
+  --cap: radial-gradient(closest-side, var(--lime) calc(100% - .5px), transparent);
+  --stroke: linear-gradient(var(--lime), var(--lime));
+  background:
+    var(--cap) left 94% / .16em .16em no-repeat,
+    var(--stroke) center 94% / calc(100% - .16em + 1px) .16em no-repeat,
+    var(--cap) right 94% / .16em .16em no-repeat;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+/* Anchor the face to the final inline fragment, even when the title wraps. */
+.case-face {
+  position: relative;
+}
+
+.case-face svg {
+  position: absolute;
+  left: calc(-.34 * var(--face-size));
+  bottom: calc(6% + .07em);
+  width: calc(1.8 * var(--face-size));
+  height: calc(1.1 * var(--face-size));
+  max-width: none;
+  transform: translateY(50%);
+  pointer-events: none;
 }
 
 .case-sheet h1 small {

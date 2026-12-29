@@ -16,9 +16,7 @@ const tall: Curve[] = [
 ];
 
 // Sample the resting pose at regular distances. Reuse its points for the transition back.
-function pose(w: number, h: number, mobile: boolean) {
-  const curves = mobile ? tall : wide;
-  let start = { x: -0.1, y: mobile ? 0.38 : 0.67 };
+function pose(w: number, h: number, curves: Curve[], start: Point) {
   const path: Point[] = [{ x: start.x * w, y: start.y * h }];
   for (const [ax, ay, bx, by, x, y] of curves) {
     for (let i = 1; i <= 100; i++) {
@@ -77,179 +75,318 @@ function face(ctx: CanvasRenderingContext2D, point: Point, angle: number, width:
   ctx.restore();
 }
 
+function clamp(n: number) {
+  return Math.max(0, Math.min(1, n));
+}
+
+function ease(n: number) {
+  const t = clamp(n);
+  return t * t * (3 - 2 * t);
+}
+
+// Use the shortest turn across the -π/π boundary.
+function turn(angle: number) {
+  return Math.atan2(Math.sin(angle), Math.cos(angle));
+}
+
+function blend(from: Point[], to: Point[], t: number) {
+  return from.map((p, i) => ({
+    x: p.x + (to[i].x - p.x) * t,
+    y: p.y + (to[i].y - p.y) * t,
+  }));
+}
+
 export function mountSnake(
   stage: HTMLElement,
   back: HTMLCanvasElement,
   front: HTMLCanvasElement,
   eat: (id: string) => void
 ) {
+  const home = stage.closest<HTMLElement>('.snake-home')!;
+  const featured = home.querySelector<HTMLElement>('#featured')!;
+  const name = stage.querySelector<HTMLElement>('.nameplate')!;
+  const lin = name.querySelector<HTMLElement>('.name-lin')!;
   const rear = back.getContext('2d')!;
   const top = front.getContext('2d')!;
   const minimal = matchMedia('(prefers-reduced-motion: reduce)');
-  let w = 0,
-    h = 0,
-    width = 0;
-  let rest: Point[] = [];
-  let trail: Point[] = [];
+  let w = 0, h = 0, heroHeight = 0, viewport = 0;
+  let width = 0, thickness = 0, offset = 0;
+  let rest: Point[] = [], trail: Point[] = [], destination: Point[] = [];
+  let curl: Point[] = [];
+  let curlWidth = 0, curlY = 0, gutter = 0;
   let target: Point | null = null;
-  let travel = 0;
-  let lastMove = 0,
-    lastFrame = 0,
-    frame = 0;
-  let soughtFood: string | undefined;
-  let entrance = !minimal.matches;
-  let started = 0;
   let pointerStart: Point | null = null;
-  let bites = 0;
+  let bearing = 0, bites = 0, travel = 0;
+  let lastMove = 0, lastFrame = 0, frame = 0;
+  let soughtFood: string | undefined;
+  let entrance = !minimal.matches && window.scrollY < 30;
+  let started = 0;
+  let resting = false, coiled = true, visible = false;
+  let desiredWidth = 0;
 
-  function resize() {
+  // All coordinates are relative to the hero. The two canvas buffers only need to
+  // cover one viewport even when the featured projects occupy several screens.
+  function pan() {
+    offset = window.scrollY;
+    for (const ctx of [rear, top]) {
+      ctx.canvas.style.transform = 'translateY(' + offset + 'px)';
+      const dpr = ctx.canvas.width / w;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, -offset * dpr);
+    }
+  }
+
+  function layout() {
+    const origin = stage.getBoundingClientRect();
     w = stage.clientWidth;
     h = stage.clientHeight;
     if (!w || !h) return;
+    heroHeight = featured.getBoundingClientRect().top - origin.top;
+    viewport = Math.ceil(window.innerHeight);
     const mobile = w <= 680;
     const dpr = Math.min(window.devicePixelRatio, 2);
     for (const ctx of [rear, top]) {
+      ctx.canvas.style.height = viewport + 'px';
       ctx.canvas.width = Math.round(w * dpr);
-      ctx.canvas.height = Math.round(h * dpr);
-      ctx.scale(dpr, dpr);
+      ctx.canvas.height = Math.round(viewport * dpr);
     }
+    pan();
     width = Math.min(w * (mobile ? 0.12 : 0.06), h * 0.125);
-    rest = pose(w, h, mobile);
-    trail = rest.slice();
-    target = null;
     travel = 0;
+    rest = pose(w, h, mobile ? tall : wide, { x: -0.1, y: mobile ? 0.38 : 0.67 });
+    name.style.setProperty('--join-x', lin.offsetWidth + 'px');
+
+    // The same coil emerges from behind the covers into the gap beside Selected.
+    const heading = featured.querySelector('h2')!.getBoundingClientRect();
+    const more = featured.querySelector('.all-work')!.getBoundingClientRect();
+    const gap = Math.max(40, more.left - heading.right);
+    const inset = Math.min(gap * 0.06, 8);
+    gutter = Math.max(20, heading.left);
+    curlY = heading.top - origin.top + heading.height * 0.53;
+    curlWidth = Math.min(width * 0.63, gap * 0.165, heading.height * 0.62);
+    curl = pose(gap - 2 * inset, heading.height, [
+      [0.96, 1.25, 0.83, -0.67, 0.67, -0.48],
+      [0.57, -0.36, 0.59, 0.91, 0.48, 1.01],
+      [0.39, 1.09, 0.39, 0.42, 0.33, 0.13],
+      [0.29, -0.12, 0.24, -0.18, 0.18, -0.03],
+    ], { x: 0.77, y: 3.5 }).map(p => ({ x: p.x + heading.right + inset, y: p.y + curlY }));
+    target = null;
     soughtFood = undefined;
+    resting = false;
+    choosePose();
+    trail = destination.slice();
+    thickness = desiredWidth;
     if (!entrance) paint(0);
   }
 
-  function paint(now: number, end = trail.length) {
-    if (!trail.length) return;
-    rear.clearRect(0, 0, w, h);
-    top.clearRect(0, 0, w, h);
+  function choosePose() {
+    const progress = ease((offset / heroHeight - 0.03) / 0.9);
+    const full = width * (1 + Math.min(bites, 12) * 0.006);
+    coiled = progress === 0;
+    desiredWidth = full + (curlWidth - full) * progress;
+    destination = coiled ? rest : blend(rest, curl, progress);
+    // When the heading scrolls away the snake swims along the outer margin.
+    if (offset > heroHeight) {
+      const along = ease((offset - heroHeight) / (curlY - heroHeight + 42));
+      const side = Math.min(gutter * 0.65, 29);
+      const sidePose = curl.map((_, i) => {
+        const t = i / (curl.length - 1);
+        return {
+          x: w - gutter * (0.54 + 0.18 * Math.cos(t * 11)),
+          y: offset + viewport * (0.78 - t * 0.47),
+        };
+      });
+      destination = blend(curl, sidePose, along);
+      desiredWidth += (side - desiredWidth) * along;
+    }
+  }
+
+  function paint(now: number, end = trail.length, faceOnly = false) {
     const head = trail[end - 1];
     const prev = trail[Math.max(0, end - 4)];
-    const angle = Math.atan2(head.y - prev.y, head.x - prev.x);
-    const thickness = width * (1 + Math.min(bites, 12) * 0.006);
-    stroke(rear, trail.slice(0, end), thickness);
-    // The coil crosses in front of the name once and ducks behind the next letter.
-    if (!target && w > 680 && end > 174) stroke(top, trail.slice(174, Math.min(228, end)), thickness);
-    if (target) stroke(top, trail.slice(-8), thickness);
-    face(top, head, angle, thickness, now);
+    if (!target) bearing = Math.atan2(head.y - prev.y, head.x - prev.x);
+    if (faceOnly) {
+      // The tongue and eyes are the only moving parts when the snake has settled.
+      const r = thickness * 1.5;
+      top.clearRect(head.x - r, head.y - r, r * 2, r * 2);
+    } else {
+      rear.clearRect(0, offset, w, viewport);
+      top.clearRect(0, offset, w, viewport);
+      stroke(rear, end === trail.length ? trail : trail.slice(0, end), thickness);
+      if (!target && coiled && w > 680 && end > 174) {
+        stroke(top, trail.slice(174, Math.min(228, end)), thickness);
+      }
+      // The body passes behind the photographs. Just the head peeks over the cover.
+      if (target) stroke(top, trail.slice(head.y > heroHeight ? -19 : -8), thickness);
+    }
+    face(top, head, bearing, thickness, now);
+  }
+
+  function follow(point: Point, dt: number) {
+    const last = trail.length - 1;
+    const head = trail[last];
+    const narrow = ease((point.y - h * 0.9) / (heroHeight - h * 0.9));
+    const full = width * (1 + Math.min(bites, 12) * 0.006);
+    const aim = full + (Math.min(24, Math.max(15, w * 0.034)) - full) * narrow;
+    thickness += (aim - thickness) * (1 - Math.exp(-dt / 115));
+
+    // Only the head turns towards the pointer. Use a constant reach so that
+    // flicking the tongue can never tug on the body.
+    const dx = point.x - head.x, dy = point.y - head.y;
+    if (Math.hypot(dx, dy) > thickness * 0.1) {
+      bearing += turn(Math.atan2(dy, dx) - bearing) * (1 - Math.exp(-dt / 58));
+    }
+    const reach = thickness * 1.05;
+    const x = dx - Math.cos(bearing) * reach;
+    const y = dy - Math.sin(bearing) * reach;
+    const distance = Math.hypot(x, y);
+
+    // Keep the original trail intact: only append the places the head visits.
+    if (distance > 1) {
+      const fraction = Math.min(1, 1 - Math.exp(-dt / 65), (dt * Math.max(1.3, w * 0.00165)) / distance);
+      const length = distance * fraction;
+      const spacing = Math.max(3, w / 220);
+      const steps = Math.ceil(length / spacing);
+      const bend = 0.6 * Math.sin(travel / width) * Math.min(1, distance / (width * 2));
+      travel += length;
+      for (let i = 1; i <= steps; i++) {
+        const along = (fraction * i) / steps;
+        const next = {
+          x: head.x + (x - y * bend) * along,
+          y: head.y + (y + x * bend) * along,
+        };
+        // Tiny adjustments should move only the tip, not consume a whole tail sample.
+        const neck = trail[last - 1];
+        if (length < spacing && Math.hypot(next.x - neck.x, next.y - neck.y) < spacing) {
+          trail[last] = next;
+        } else {
+          trail.shift();
+          trail.push(next);
+        }
+      }
+    }
+    if (soughtFood && distance < thickness * 0.1 + 7) {
+      eat(soughtFood);
+      soughtFood = undefined;
+    }
+  }
+
+  function pull(point: Point) {
+    target = point;
+    entrance = false;
+    lastMove = performance.now();
   }
 
   function tick(now: number) {
+    frame = requestAnimationFrame(tick);
+    if (!trail.length) return;
     const dt = Math.min(40, now - lastFrame);
     if (entrance) {
       if (!started) started = now;
-      const elapsed = Math.min(1, (now - started) / 950);
-      const progress = 1 - (1 - elapsed) ** 2;
+      const progress = 1 - (1 - Math.min(1, (now - started) / 950)) ** 2;
       paint(now, Math.max(2, Math.ceil(progress * trail.length)));
-      if (elapsed === 1) entrance = false;
+      if (progress === 1) entrance = false;
     } else if (target && now - lastMove < 1400) {
-      const head = trail[trail.length - 1];
-      const dx = target.x - head.x,
-        dy = target.y - head.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 1) {
-        const fraction = Math.min(1, dt * 0.014, (dt * Math.max(1.3, w * 0.00165)) / distance);
-        const length = distance * fraction;
-        const steps = Math.ceil(length / Math.max(3, w / 220));
-        // Bend the path across its direction of travel, tapering to the target.
-        const bend = 0.6 * Math.sin(travel / width) * Math.min(1, distance / (width * 2));
-        travel += length;
-        for (let i = 1; i <= steps; i++) {
-          const along = (fraction * i) / steps;
-          trail.shift();
-          trail.push({
-            x: head.x + (dx - dy * bend) * along,
-            y: head.y + (dy + dx * bend) * along,
-          });
-        }
-        // A click/tap is handled immediately. Hover waits for the head to reach that particular snack.
-        if (soughtFood && distance * (1 - fraction) < width * 0.48 + 7) {
-          bites++;
-          eat(soughtFood);
-          soughtFood = undefined;
-        }
-        paint(now);
-      } else if (dt >= 24) paint(now);
-    } else if (target) {
-      const t = Math.min(1, dt * 0.009);
-      trail = trail.map((p, i) => ({ x: p.x + (rest[i].x - p.x) * t, y: p.y + (rest[i].y - p.y) * t }));
-      if (now - lastMove > 2070) {
-        target = null;
-        trail = rest.slice();
-      }
+      follow(target, dt);
       paint(now);
-    } else if (dt >= 32 && !minimal.matches) {
-      top.clearRect(0, 0, w, h);
-      if (w > 680) stroke(top, trail.slice(174, 228), width * (1 + Math.min(bites, 12) * 0.006));
-      const head = rest[rest.length - 1],
-        prev = rest[rest.length - 4];
-      face(top, head, Math.atan2(head.y - prev.y, head.x - prev.x), width, now);
     } else {
-      frame = requestAnimationFrame(tick);
-      return;
+      if (target) {
+        target = null;
+        resting = false;
+        choosePose();
+      }
+      if (!resting) {
+        const t = 1 - Math.exp(-dt / 123);
+        const head = trail[trail.length - 1], end = destination[destination.length - 1];
+        const tail = trail[0], start = destination[0];
+        resting = Math.hypot(head.x - end.x, head.y - end.y, tail.x - start.x, tail.y - start.y) < 0.8
+          && Math.abs(desiredWidth - thickness) < 0.2;
+        thickness = resting ? desiredWidth : thickness + (desiredWidth - thickness) * t;
+        trail = resting ? destination.slice() : blend(trail, destination, t);
+        paint(now);
+      } else if (now - lastFrame >= 32) paint(now, trail.length, true);
+      else return;
     }
     lastFrame = now;
-    frame = requestAnimationFrame(tick);
+  }
+
+  function scroll() {
+    if (!trail.length || offset === window.scrollY) return;
+    pan();
+    entrance = false;
+    target = pointerStart = null;
+    soughtFood = undefined;
+    resting = false;
+    choosePose();
+    if (minimal.matches) {
+      trail = destination.slice();
+      thickness = desiredWidth;
+      paint(0);
+    }
   }
 
   function steer(e: PointerEvent) {
     if (minimal.matches || e.pointerType !== 'mouse') return;
     const rect = stage.getBoundingClientRect();
     const point = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    if (!pointerStart) pointerStart = point;
-    soughtFood = (e.target as Element).closest<HTMLElement>('[data-food]')?.dataset.food;
-    if (!target && !soughtFood && Math.hypot(pointerStart.x - point.x, pointerStart.y - point.y) < 24) return;
-    entrance = false;
-    target = point;
-    lastMove = performance.now();
+    const food = (e.target as Element).closest<HTMLElement>('[data-food]')?.dataset.food;
+    if (!target && !food && point.y < heroHeight) {
+      if (!pointerStart) pointerStart = point;
+      if (Math.hypot(pointerStart.x - point.x, pointerStart.y - point.y) < 24) return;
+    }
+    soughtFood = food;
     pointerStart = point;
+    pull(point);
   }
+
   function leave() {
     pointerStart = null;
     soughtFood = undefined;
   }
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(stage);
-  let isVisible = false;
+
   function setMotion() {
     cancelAnimationFrame(frame);
     if (minimal.matches) {
       entrance = false;
-      resize();
-    } else if (isVisible) frame = requestAnimationFrame(tick);
+      layout();
+    } else if (visible) {
+      frame = requestAnimationFrame(tick);
+    }
   }
-  minimal.addEventListener('change', setMotion);
-  const visible = new IntersectionObserver(([entry]) => {
-    isVisible = entry.isIntersecting;
+  const resizeObserver = new ResizeObserver(layout);
+  resizeObserver.observe(stage);
+  resizeObserver.observe(featured);
+  resizeObserver.observe(name);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
     setMotion();
   });
-  visible.observe(stage);
-  stage.addEventListener('pointermove', steer);
-  stage.addEventListener('pointerleave', leave);
+  observer.observe(home);
+  minimal.addEventListener('change', setMotion);
+  home.addEventListener('pointermove', steer);
+  home.addEventListener('pointerleave', leave);
+  window.addEventListener('scroll', scroll, { passive: true });
   return {
-    feed(x: number, y: number, count: number) {
-      entrance = false;
-      soughtFood = undefined;
-      bites = count;
+    feed(x: number, y: number) {
       if (minimal.matches) return;
-      target = { x, y };
-      lastMove = performance.now();
+      soughtFood = undefined;
+      pull({ x, y });
+    },
+    setScore(count: number) {
+      bites = count;
     },
     reset() {
       bites = 0;
       entrance = false;
-      resize();
+      layout();
     },
     dispose() {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      observer.disconnect();
       minimal.removeEventListener('change', setMotion);
-      visible.disconnect();
-      stage.removeEventListener('pointermove', steer);
-      stage.removeEventListener('pointerleave', leave);
+      home.removeEventListener('pointermove', steer);
+      home.removeEventListener('pointerleave', leave);
+      window.removeEventListener('scroll', scroll);
     },
   };
 }
