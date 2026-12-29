@@ -27,6 +27,8 @@
   position: relative;
   flex: 1;
   user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
 }
 .snake-stage canvas {
   position: absolute;

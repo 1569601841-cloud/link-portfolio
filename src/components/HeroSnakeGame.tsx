@@ -216,7 +216,7 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
         <div className="game-controls">
           <Gamepad2 size={22} aria-hidden="true" />
           <span className="mouse-tip">移动鼠标喂小蛇</span>
-          <span className="touch-tip">轻点图标喂小蛇</span>
+          <span className="touch-tip">按住拖动喂小蛇</span>
           <span className="score" aria-live="polite">
             {score} / {snacks.length}
           </span>

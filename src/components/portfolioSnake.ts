@@ -133,6 +133,7 @@ export function mountSnake(
   let curlWidth = 0, curlY = 0, gutter = 0;
   let target: Point | null = null;
   let pointerStart: Point | null = null;
+  let activeTouchId: number | null = null;
   let bearing = 0, flip = 1, bites = 0, travel = 0;
   let lastMove = 0, lastFrame = 0, frame = 0;
   let soughtFood: string | undefined;
@@ -346,7 +347,7 @@ export function mountSnake(
       const progress = 1 - (1 - Math.min(1, (now - started) / 950)) ** 2;
       paint(now, Math.max(2, Math.ceil(progress * trail.length)));
       if (progress === 1) entrance = false;
-    } else if (target && now - lastMove < 1400) {
+    } else if (target && now - lastMove < 3800) {
       follow(target, dt);
       paint(now);
     } else {
@@ -404,6 +405,37 @@ export function mountSnake(
     soughtFood = undefined;
   }
 
+  function touchPoint(e: PointerEvent): Point {
+    const rect = stage.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(w, e.clientX - rect.left)),
+      y: Math.max(0, Math.min(h, e.clientY - rect.top)),
+    };
+  }
+
+  function touchStart(e: PointerEvent) {
+    if (minimal.matches || e.pointerType === 'mouse') return;
+    if ((e.target as Element).closest('.hero-about, .new-round')) return;
+    activeTouchId = e.pointerId;
+    soughtFood = (e.target as Element).closest<HTMLElement>('[data-food]')?.dataset.food;
+    pull(touchPoint(e));
+  }
+
+  function touchMove(e: PointerEvent) {
+    if (minimal.matches || e.pointerType === 'mouse' || activeTouchId !== e.pointerId) return;
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const food = hit?.closest<HTMLElement>('[data-food]')?.dataset.food;
+    if (food) soughtFood = food;
+    pull(touchPoint(e));
+  }
+
+  function touchEnd(e: PointerEvent) {
+    if (activeTouchId === e.pointerId) {
+      activeTouchId = null;
+      soughtFood = undefined;
+    }
+  }
+
   function setMotion() {
     cancelAnimationFrame(frame);
     if (minimal.matches) {
@@ -425,6 +457,10 @@ export function mountSnake(
   minimal.addEventListener('change', setMotion);
   home.addEventListener('pointermove', steer);
   home.addEventListener('pointerleave', leave);
+  stage.addEventListener('pointerdown', touchStart);
+  stage.addEventListener('pointermove', touchMove);
+  window.addEventListener('pointerup', touchEnd);
+  window.addEventListener('pointercancel', touchEnd);
   window.addEventListener('scroll', scroll, { passive: true });
   return {
     feed(x: number, y: number) {
@@ -451,6 +487,10 @@ export function mountSnake(
       minimal.removeEventListener('change', setMotion);
       home.removeEventListener('pointermove', steer);
       home.removeEventListener('pointerleave', leave);
+      stage.removeEventListener('pointerdown', touchStart);
+      stage.removeEventListener('pointermove', touchMove);
+      window.removeEventListener('pointerup', touchEnd);
+      window.removeEventListener('pointercancel', touchEnd);
       window.removeEventListener('scroll', scroll);
     },
   };
