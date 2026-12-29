@@ -7,22 +7,7 @@ import { EmojiEditModal } from './EmojiEditModal';
 import { mountSnake } from './portfolioSnake';
 import './snake.css';
 
-const firstRound = [
-  'instinct-kitten',
-  'sbux-passwords',
-  'brain-bus',
-  'white-rabbit',
-  'moyushi',
-  'easter-egg-singers',
-  'fangyangde',
-  'zhuzhu-ip',
-  'ocean-visitor',
-  'midnight-island',
-  'easter-egg-isfp',
-  'sbux-spacetime',
-  'shatter-reconstruct',
-  'easter-egg-1786186527669',
-];
+const SLOT_COUNT = 18;
 
 interface Snack {
   id: string;
@@ -52,6 +37,7 @@ function snackJitter(id: string, seed: number): CSSProperties {
 
 export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   const { projects, experiments, easterEggs, isAdminMode, setIsAdminMode } = usePortfolio();
+  const [roundSeed, setRoundSeed] = useState(() => Math.random());
   const snacks = useMemo(() => {
     const all: Snack[] = [
       ...projects.map((p) => ({
@@ -71,14 +57,18 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
       })),
       ...easterEggs.map((p) => ({ ...p, note: p.highlight, easterEgg: true })),
     ];
-    const order = new Map(firstRound.map((id, i) => [id, i]));
-    return all.sort((a, b) => (order.get(a.id) ?? 100) - (order.get(b.id) ?? 100));
-  }, [projects, experiments, easterEggs]);
+    let state = (Math.floor(roundSeed * 0xffffffff) || 1) >>> 0;
+    for (let i = all.length - 1; i > 0; i--) {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      const j = state % (i + 1);
+      [all[i], all[j]] = [all[j], all[i]];
+    }
+    return all;
+  }, [projects, experiments, easterEggs, roundSeed]);
   const [editor, setEditor] = useState(false);
   const [eaten, setEaten] = useState<string[]>([]);
   const [cooldown, setCooldown] = useState(-1);
   const [linking, setLinking] = useState(false);
-  const [roundSeed, setRoundSeed] = useState(() => Math.random());
   const [last, setLast] = useState<Snack | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
@@ -90,7 +80,7 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   const finished = !remaining.length && score > 0;
   const linked = linking || finished;
   // Replay the bites in order. A live refresh can move previously eaten items into the queue.
-  const slots: (Snack | undefined)[] = snacks.slice(0, firstRound.length);
+  const slots: (Snack | undefined)[] = snacks.slice(0, SLOT_COUNT);
   let queued = slots.length;
   const consumed = new Set<string>();
   for (const id of eaten) {
