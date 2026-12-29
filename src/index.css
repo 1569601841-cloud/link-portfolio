@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Archivo', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'Archivo', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 
 @layer base {
@@ -78,11 +78,12 @@
   --paper: #f8f8f2;
   --lime: #8ace00;
   --gutter: clamp(20px, 5vw, 94px);
-  --display: 'Archivo', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --display: 'Archivo', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --mast: clamp(70px, 6vw, 98px);
   --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
   -webkit-font-smoothing: antialiased;
+  font-synthesis-weight: none;
 }
 button,
 summary {

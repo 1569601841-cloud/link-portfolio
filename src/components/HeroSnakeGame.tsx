@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { ArrowDown, ArrowUpRight, Gamepad2, RefreshCw, X } from 'lucide-react';
 import { playEatSound, playLevelUpSound } from '../utils/soundEffects';
@@ -39,6 +39,17 @@ interface HeroProps {
   onScrollToAbout: () => void;
 }
 
+function snackJitter(id: string, seed: number): CSSProperties {
+  let h = Math.floor(seed * 1e6);
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  const unit = (shift: number) => (((h >>> shift) & 0xff) / 255) * 2 - 1;
+  return {
+    '--dx': `${(unit(0) * 2.2).toFixed(2)}%`,
+    '--dy': `${(unit(8) * 2.4).toFixed(2)}%`,
+    '--dr': `${(unit(16) * 10).toFixed(1)}deg`,
+  } as CSSProperties;
+}
+
 export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   const { projects, experiments, easterEggs, isAdminMode, setIsAdminMode } = usePortfolio();
   const snacks = useMemo(() => {
@@ -66,15 +77,18 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   const [editor, setEditor] = useState(false);
   const [eaten, setEaten] = useState<string[]>([]);
   const [cooldown, setCooldown] = useState(-1);
+  const [linking, setLinking] = useState(false);
+  const [roundSeed, setRoundSeed] = useState(() => Math.random());
   const [last, setLast] = useState<Snack | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLCanvasElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
   const game = useRef<ReturnType<typeof mountSnake> | null>(null);
+  const linkTimer = useRef<number | null>(null);
   const remaining = snacks.filter((p) => !eaten.includes(p.id));
   const score = snacks.length - remaining.length;
   const finished = !remaining.length && score > 0;
-  const linked = cooldown !== -1 || finished;
+  const linked = linking || finished;
   // Replay the bites in order. A live refresh can move previously eaten items into the queue.
   const slots: (Snack | undefined)[] = snacks.slice(0, firstRound.length);
   let queued = slots.length;
@@ -93,11 +107,23 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
+  useEffect(() => {
+    return () => {
+      if (linkTimer.current) window.clearTimeout(linkTimer.current);
+    };
+  }, []);
+
   const take = (id: string) => {
     const snack = remaining.find((entry) => entry.id === id);
     if (!snack) return;
     setEaten((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setCooldown(slots.findIndex((item) => item?.id === id));
+    if (linkTimer.current) window.clearTimeout(linkTimer.current);
+    setLinking(true);
+    linkTimer.current = window.setTimeout(() => {
+      setLinking(false);
+      linkTimer.current = null;
+    }, 540);
     setLast(snack);
     if (remaining.length === 1) {
       playLevelUpSound();
@@ -131,6 +157,12 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
   function reset() {
     setEaten([]);
     setCooldown(-1);
+    if (linkTimer.current) {
+      window.clearTimeout(linkTimer.current);
+      linkTimer.current = null;
+    }
+    setLinking(false);
+    setRoundSeed(Math.random());
     setLast(null);
     game.current?.reset();
   }
@@ -159,6 +191,7 @@ export function HeroSnakeGame({ onSelectProject, onScrollToAbout }: HeroProps) {
                 key={food.id}
                 data-food={food.id}
                 className={'snack slot-' + i}
+                style={snackJitter(food.id, roundSeed)}
                 title={food.title}
                 aria-label={'吃掉' + food.emoji + '，探索' + food.title}
                 onClick={(e) => {

@@ -107,7 +107,7 @@ a.toy-link:is(:hover, :focus-visible) .toy-label svg { transform: translate(2px,
   font-weight: 900;
   text-wrap: balance;
   text-align: center;
-  letter-spacing: -.055em;
+  letter-spacing: -.02em;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }

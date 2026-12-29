@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Download, Plus } from 'lucide-react';
+import { ArrowUpRight, Download, Plus } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { CAPABILITY_GROUPS, SERVED_BRANDS, XIAOHONGSHU_URL } from '../data/aboutData';
 import { downloadResumePdf } from '../utils/downloadResume';
 import { AdminControlBar } from './AdminTopBanner';
 import { AboutEditModal } from './AboutEditModal';
@@ -11,9 +12,10 @@ interface AboutSectionProps {
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = () => {
-  const { aboutSummary, timelineData, skillGroups } = usePortfolio();
+  const { aboutSummary, timelineData } = usePortfolio();
   const [aboutModalOpen, setAboutModalOpen] = useState(false);
   const [failedPhoto, setFailedPhoto] = useState<string>();
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
   const { name, title, birthYear, location, photoUrl, bio, social } = aboutSummary;
   const displayName = name.split(' ', 1)[0];
 
@@ -42,7 +44,16 @@ export const AboutSection: React.FC<AboutSectionProps> = () => {
             <button type="button" onClick={downloadResumePdf}>
               下载 PDF 简历 <Download size={17} aria-hidden="true" />
             </button>
-            {social?.xiaohongshu && <span>小红书 {social.xiaohongshu}</span>}
+            {social?.xiaohongshu && (
+              <a
+                className="profile-social-link"
+                href={XIAOHONGSHU_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                小红书 {social.xiaohongshu} <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -57,7 +68,7 @@ export const AboutSection: React.FC<AboutSectionProps> = () => {
                 <>
                   <span className="profile-date">{item.period}</span>
                   <strong>{item.institution}</strong>
-                  <span className="profile-role">{item.role}</span>
+                  <span className="profile-role">{item.role.replace(/\s*&\s*/g, ' · ')}</span>
                 </>
               );
               if (!hasDetails) {
@@ -80,30 +91,47 @@ export const AboutSection: React.FC<AboutSectionProps> = () => {
         </section>
       )}
 
-      {skillGroups.length > 0 && (
-        <section className="profile-index">
-          <h2>技能</h2>
-          <div>
-            {skillGroups.map((group, index) => (
-              <details key={index} className="profile-entry">
-                <summary className="profile-heading profile-skill-heading">
-                  <strong>{group.category}</strong>
-                  <Plus size={21} aria-hidden="true" />
-                </summary>
-                <ul className="profile-skills">
-                  {group.skills.map((skill, i) => (
-                    <li key={i}>
-                      <span>{skill.name}</span>
-                      <small>{skill.tags.join(' / ')}</small>
-                      <span className="profile-level">{skill.level}%</span>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+      <section className="profile-index">
+        <h2>能力与工具</h2>
+        <div>
+          {CAPABILITY_GROUPS.map((group) => (
+            <div key={group.category} className="profile-capability-row">
+              <strong>{group.category}</strong>
+              <p>{group.items.join(' · ')}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="profile-index">
+        <h2>曾服务品牌</h2>
+        <div className="profile-brands">
+          {SERVED_BRANDS.map((brand) => {
+            const showLogo = Boolean(brand.logo && !failedLogos[brand.id]);
+            return (
+              <div key={brand.id} className="profile-brand-card">
+                <div className="profile-brand-mark">
+                  {showLogo ? (
+                    <img
+                      src={import.meta.env.BASE_URL + brand.logo}
+                      alt={brand.en}
+                      onError={() => setFailedLogos((prev) => ({ ...prev, [brand.id]: true }))}
+                    />
+                  ) : (
+                    <span className="brand-wordmark">{brand.en}</span>
+                  )}
+                </div>
+                <span className="profile-brand-name">{brand.name}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="profile-index">
+        <h2>正在研究</h2>
+        <div className="profile-research-empty">毕业论文选题确定中，待更新。</div>
+      </section>
       <AboutEditModal isOpen={aboutModalOpen} onClose={() => setAboutModalOpen(false)} />
     </section>
   );

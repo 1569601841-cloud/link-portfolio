@@ -32,7 +32,7 @@ export const TIMELINE_DATA: TimelineItem[] = [
     "period": "2025.09 - 2028.06"
   },
   {
-    "role": "创意策划 & 资深文案",
+    "role": "创意策划 · 资深文案",
     "highlights": [
       "主要客户：参与星巴克、阿斯利康（医药）、天然百利（猫粮）等知名品牌的营销传播项目，种类覆盖整合营销传播、周边产品设计与创意传播、展会装置与活动策划、企业活动传播等，累计落地项目 20+",
       "方案策划：拆解需求简报、完成市场调研与消费者洞察，提出相应的洞察与策略、主题概念演绎、创意传播形式，撰写具体策划方案，多次作为主创进行提报赢得比稿项目",
@@ -44,7 +44,7 @@ export const TIMELINE_DATA: TimelineItem[] = [
   },
   {
     "type": "academic",
-    "role": "广告学 & 工商管理",
+    "role": "广告学 · 工商管理",
     "period": "2019.09 - 2023.06",
     "highlights": [
       "主修课程：广告创意与策划、消费者心理学、传播学、社会调查方法、广告摄影、音视频编辑、计算广告",
@@ -148,4 +148,46 @@ export const SKILL_GROUPS: SkillGroup[] = [
     ],
     "category": "新媒体 & AIGC / Vibe Coding"
   }
+];
+
+export interface CapabilityGroup {
+  category: string;
+  items: string[];
+}
+
+export interface ServedBrand {
+  id: string;
+  name: string;
+  en: string;
+  logo?: string;
+}
+
+export const CAPABILITY_GROUPS: CapabilityGroup[] = [
+  {
+    category: '创意文案',
+    items: ['创意洞察', 'Big Idea', 'Slogan', 'Manifesto', 'Naming', '社媒文案'],
+  },
+  {
+    category: '品牌营销',
+    items: ['品牌定位', 'CIS', '品牌与产品命名', '周边营销', 'TVC 与短视频策划', '展会互动'],
+  },
+  {
+    category: '体验与服务设计',
+    items: ['设计思维', '同理心地图', 'HMW', '用户旅程', '服务蓝图', '共创工作坊'],
+  },
+  {
+    category: '工具与原型',
+    items: ['PS', '秀米', 'Figma', '剪映', 'AI 工作流', '原型开发（小红书小工具 / App / 单片机交互）'],
+  },
+];
+
+export const XIAOHONGSHU_URL = 'https://www.xiaohongshu.com/user/profile/5fd2e77c0000000001002331';
+
+export const SERVED_BRANDS: ServedBrand[] = [
+  { id: 'starbucks', name: '星巴克', en: 'STARBUCKS', logo: 'brand-logos/starbucks.svg' },
+  { id: 'instinct', name: '天然百利', en: 'Instinct', logo: 'brand-logos/instinct.png' },
+  { id: 'watsons', name: '屈臣氏', en: 'watsons', logo: 'brand-logos/watsons.png' },
+  { id: 'budweiser', name: '百威', en: 'Budweiser', logo: 'brand-logos/budweiser.png' },
+  { id: 'durex', name: '杜蕾斯', en: 'durex', logo: 'brand-logos/durex.svg' },
+  { id: 'astrazeneca', name: '阿斯利康', en: 'AstraZeneca', logo: 'brand-logos/astrazeneca.svg' },
 ];

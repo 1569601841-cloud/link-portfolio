@@ -78,7 +78,7 @@
   margin: clamp(20px, 2.4vw, 42px) 0 24px;
   padding-inline-end: max(0px, calc(1.55 * var(--face-size) - .65 * var(--gutter)));
   font: 850 clamp(42px, 6.6vw, 104px) / 1.15 var(--display);
-  letter-spacing: -.055em;
+  letter-spacing: -.02em;
   text-wrap: balance;
 }
 
@@ -115,7 +115,7 @@
   margin-top: 14px;
   font-size: clamp(18px, 1.6vw, 24px);
   font-weight: 600;
-  letter-spacing: -.04em;
+  letter-spacing: -.015em;
   vertical-align: baseline;
   line-height: 1.35;
 }
@@ -147,7 +147,7 @@
 .case-story h2 {
   max-width: 13em;
   font-size: clamp(23px, 2.2vw, 38px);
-  letter-spacing: -.04em;
+  letter-spacing: -.015em;
   line-height: 1.32;
   font-weight: 700;
   text-wrap: balance;

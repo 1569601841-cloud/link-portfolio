@@ -36,10 +36,10 @@ export const JsonExportModal: React.FC<JsonExportModalProps> = ({ isOpen, onClos
     setTimeout(() => setCopiedE(false), 2000);
   };
 
-  const handleImportSubmit = (e: React.FormEvent) => {
+  const handleImportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     playClickSound();
-    const ok = importJsonData(importProjectsText, importExperimentsText);
+    const ok = await importJsonData(importProjectsText, importExperimentsText);
     setImportSuccess(ok);
     if (ok) {
       setTimeout(() => {

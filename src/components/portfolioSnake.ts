@@ -3,8 +3,8 @@ type Point = { x: number; y: number };
 type Curve = [number, number, number, number, number, number];
 
 const wide: Curve[] = [
-  [-0.042, 0.71, 0.005, 0.615, 0.116, 0.396],
-  [0.2, 0.065, 0.339, 0.063, 0.367, 0.449],
+  [-0.042, 0.71, 0.032, 0.626, 0.116, 0.396],
+  [0.233, 0.075, 0.339, 0.063, 0.367, 0.449],
   [0.403, 0.94, 0.583, 0.9, 0.681, 0.438],
   [0.725, 0.245, 0.745, 0.139, 0.814, 0.162],
 ];
@@ -43,30 +43,46 @@ function stroke(ctx: CanvasRenderingContext2D, path: Point[], width: number) {
   ctx.stroke();
 }
 
-function face(ctx: CanvasRenderingContext2D, point: Point, angle: number, width: number, time: number) {
+function face(
+  ctx: CanvasRenderingContext2D,
+  point: Point,
+  angle: number,
+  width: number,
+  time: number,
+  showTongue: boolean,
+  flip: number
+) {
   ctx.save();
   ctx.translate(point.x, point.y);
   ctx.rotate(angle);
-  ctx.scale(width, Math.cos(angle) < 0 ? -width : width);
+  ctx.scale(width, flip * width);
   const oval = (x: number, y: number, rx: number, ry: number, color: string) => {
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
     ctx.fill();
   };
-  const flick = Math.pow((1 + Math.sin(time * 0.004)) / 2, 8);
-  ctx.lineWidth = 0.053;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#fa503a';
-  ctx.beginPath();
-  ctx.moveTo(0.47, 0.104);
-  const tip = 0.88 + 0.15 * flick;
-  ctx.quadraticCurveTo(0.67, 0.15, tip, 0.09);
-  ctx.lineTo(tip + 0.16, 0.15);
-  ctx.moveTo(tip, 0.09);
-  ctx.lineTo(tip + 0.12, -0.03);
-  ctx.stroke();
+  if (showTongue) {
+    // The fork swings about its root on its own clock, independent of steering.
+    const flick = Math.pow((1 + Math.sin(time * 0.004)) / 2, 8);
+    const swing = 0.34 * Math.sin(time * 0.006) + 0.09 * Math.sin(time * 0.011 + 0.6);
+    ctx.save();
+    ctx.translate(0.47, 0.07);
+    ctx.rotate(swing);
+    ctx.lineWidth = 0.053;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#fa503a';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    const tip = 0.41 + 0.15 * flick;
+    ctx.quadraticCurveTo(0.2, 0.045 - swing * 0.14, tip, 0);
+    ctx.lineTo(tip + 0.16, 0.065);
+    ctx.moveTo(tip, 0);
+    ctx.lineTo(tip + 0.12, -0.11);
+    ctx.stroke();
+    ctx.restore();
+  }
   oval(0, 0, 0.59, 0.54, '#8ace00');
   const blink = time % 4800 > 4670 ? 0.024 : 0.136;
   for (const x of [-0.04, 0.302]) {
@@ -113,10 +129,11 @@ export function mountSnake(
   let width = 0, thickness = 0, offset = 0;
   let rest: Point[] = [], trail: Point[] = [], destination: Point[] = [];
   let curl: Point[] = [];
+  let coverRects: { left: number; top: number; right: number; bottom: number }[] = [];
   let curlWidth = 0, curlY = 0, gutter = 0;
   let target: Point | null = null;
   let pointerStart: Point | null = null;
-  let bearing = 0, bites = 0, travel = 0;
+  let bearing = 0, flip = 1, bites = 0, travel = 0;
   let lastMove = 0, lastFrame = 0, frame = 0;
   let soughtFood: string | undefined;
   let entrance = !minimal.matches && window.scrollY < 30;
@@ -135,12 +152,25 @@ export function mountSnake(
     }
   }
 
+  function measureCovers(origin: DOMRect) {
+    coverRects = Array.from(featured.querySelectorAll<HTMLElement>('.jacket')).map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        left: r.left - origin.left,
+        top: r.top - origin.top,
+        right: r.right - origin.left,
+        bottom: r.bottom - origin.top,
+      };
+    });
+  }
+
   function layout() {
     const origin = stage.getBoundingClientRect();
     w = stage.clientWidth;
     h = stage.clientHeight;
     if (!w || !h) return;
     heroHeight = featured.getBoundingClientRect().top - origin.top;
+    measureCovers(origin);
     viewport = Math.ceil(window.innerHeight);
     const mobile = w <= 680;
     const dpr = Math.min(window.devicePixelRatio, 2);
@@ -150,7 +180,7 @@ export function mountSnake(
       ctx.canvas.height = Math.round(viewport * dpr);
     }
     pan();
-    width = Math.min(w * (mobile ? 0.12 : 0.06), h * 0.125);
+    width = Math.min(w * (mobile ? 0.105 : 0.052), h * 0.108);
     travel = 0;
     rest = pose(w, h, mobile ? tall : wide, { x: -0.1, y: mobile ? 0.38 : 0.67 });
     name.style.setProperty('--join-x', lin.offsetWidth + 'px');
@@ -168,7 +198,7 @@ export function mountSnake(
       [0.57, -0.36, 0.59, 0.91, 0.48, 1.01],
       [0.39, 1.09, 0.39, 0.42, 0.33, 0.13],
       [0.29, -0.12, 0.24, -0.18, 0.18, -0.03],
-    ], { x: 0.77, y: 3.5 }).map(p => ({ x: p.x + heading.right + inset, y: p.y + curlY }));
+    ], { x: 0.77, y: 1.85 }).map(p => ({ x: p.x + heading.right + inset, y: p.y + curlY }));
     target = null;
     soughtFood = undefined;
     resting = false;
@@ -178,32 +208,51 @@ export function mountSnake(
     if (!entrance) paint(0);
   }
 
+  // One snack adds a body segment. As the head travels, its trail fills the
+  // extra samples at the tail without pulling the existing body out of place.
+  function withTail(path: Point[]) {
+    const extra = Math.min(bites, 14) * 22 + rest.length - path.length;
+    if (extra === 0) return path;
+    if (extra < 0) return path.slice(-extra);
+    return [...Array<Point>(extra).fill(path[0]), ...path];
+  }
+
   function choosePose() {
     const progress = ease((offset / heroHeight - 0.03) / 0.9);
-    const full = width * (1 + Math.min(bites, 12) * 0.006);
+    const full = width * (1 + Math.min(bites, 14) * 0.022);
     coiled = progress === 0;
     desiredWidth = full + (curlWidth - full) * progress;
     destination = coiled ? rest : blend(rest, curl, progress);
-    // When the heading scrolls away the snake swims along the outer margin.
+    // When the heading scrolls away the snake swims downward along the outer margin.
     if (offset > heroHeight) {
       const along = ease((offset - heroHeight) / (curlY - heroHeight + 42));
       const side = Math.min(gutter * 0.65, 29);
+      const sideSpan = Math.min(viewport * 0.24, 210);
+      const waveLen = Math.max(72, sideSpan * 0.58);
+      const amp = Math.min(gutter * 0.22, 16);
       const sidePose = curl.map((_, i) => {
         const t = i / (curl.length - 1);
+        const py = offset + viewport * 0.36 + t * sideSpan;
+        const phase = (py / waveLen) * Math.PI * 2;
         return {
-          x: w - gutter * (0.54 + 0.18 * Math.cos(t * 11)),
-          y: offset + viewport * (0.78 - t * 0.47),
+          x: w - gutter * 0.52 + amp * Math.sin(phase),
+          y: py,
         };
       });
       destination = blend(curl, sidePose, along);
       desiredWidth += (side - desiredWidth) * along;
     }
+    destination = withTail(destination);
   }
 
   function paint(now: number, end = trail.length, faceOnly = false) {
     const head = trail[end - 1];
     const prev = trail[Math.max(0, end - 4)];
     if (!target) bearing = Math.atan2(head.y - prev.y, head.x - prev.x);
+    const cosB = Math.cos(bearing);
+    if (cosB > 0.25) flip = 1;
+    else if (cosB < -0.25) flip = -1;
+
     if (faceOnly) {
       // The tongue and eyes are the only moving parts when the snake has settled.
       const r = thickness * 1.5;
@@ -212,33 +261,31 @@ export function mountSnake(
       rear.clearRect(0, offset, w, viewport);
       top.clearRect(0, offset, w, viewport);
       stroke(rear, end === trail.length ? trail : trail.slice(0, end), thickness);
-      if (!target && coiled && w > 680 && end > 174) {
-        stroke(top, trail.slice(174, Math.min(228, end)), thickness);
+      const extra = trail.length - rest.length;
+      if (!target && coiled && w > 680 && end > 174 + extra) {
+        stroke(top, trail.slice(174 + extra, Math.min(228 + extra, end)), thickness);
       }
-      // The body passes behind the photographs. Just the head peeks over the cover.
-      if (target) stroke(top, trail.slice(head.y > heroHeight ? -19 : -8), thickness);
     }
-    face(top, head, bearing, thickness, now);
+    const overImage = coverRects.some(
+      (r) => head.x >= r.left && head.x <= r.right && head.y >= r.top && head.y <= r.bottom
+    );
+    face(top, head, bearing, thickness, now, !overImage, flip);
   }
 
   function follow(point: Point, dt: number) {
     const last = trail.length - 1;
     const head = trail[last];
     const narrow = ease((point.y - h * 0.9) / (heroHeight - h * 0.9));
-    const full = width * (1 + Math.min(bites, 12) * 0.006);
+    const full = width * (1 + Math.min(bites, 14) * 0.022);
     const aim = full + (Math.min(24, Math.max(15, w * 0.034)) - full) * narrow;
     thickness += (aim - thickness) * (1 - Math.exp(-dt / 115));
 
-    // Only the head turns towards the pointer. Use a constant reach so that
-    // flicking the tongue can never tug on the body.
+    // Steer the head center directly toward the pointer.
     const dx = point.x - head.x, dy = point.y - head.y;
-    if (Math.hypot(dx, dy) > thickness * 0.1) {
+    const distance = Math.hypot(dx, dy);
+    if (distance > thickness * 0.1) {
       bearing += turn(Math.atan2(dy, dx) - bearing) * (1 - Math.exp(-dt / 58));
     }
-    const reach = thickness * 1.05;
-    const x = dx - Math.cos(bearing) * reach;
-    const y = dy - Math.sin(bearing) * reach;
-    const distance = Math.hypot(x, y);
 
     // Keep the original trail intact: only append the places the head visits.
     if (distance > 1) {
@@ -251,8 +298,8 @@ export function mountSnake(
       for (let i = 1; i <= steps; i++) {
         const along = (fraction * i) / steps;
         const next = {
-          x: head.x + (x - y * bend) * along,
-          y: head.y + (y + x * bend) * along,
+          x: head.x + (dx - dy * bend) * along,
+          y: head.y + (dy + dx * bend) * along,
         };
         // Tiny adjustments should move only the tip, not consume a whole tail sample.
         const neck = trail[last - 1];
@@ -264,7 +311,21 @@ export function mountSnake(
         }
       }
     }
-    if (soughtFood && distance < thickness * 0.1 + 7) {
+    if (narrow > 0.05) {
+      const activeLen = Math.round(trail.length + (42 - trail.length) * narrow);
+      const cut = Math.max(0, trail.length - activeLen);
+      if (cut > 0) {
+        const anchor = trail[cut];
+        const shrink = 1 - Math.exp(-dt / 90);
+        for (let i = 0; i < cut; i++) {
+          trail[i] = {
+            x: trail[i].x + (anchor.x - trail[i].x) * shrink,
+            y: trail[i].y + (anchor.y - trail[i].y) * shrink,
+          };
+        }
+      }
+    }
+    if (soughtFood && distance < thickness * 0.5 + 8) {
       eat(soughtFood);
       soughtFood = undefined;
     }
@@ -373,6 +434,10 @@ export function mountSnake(
     },
     setScore(count: number) {
       bites = count;
+      if (trail.length) {
+        trail = withTail(trail);
+        destination = withTail(destination);
+      }
     },
     reset() {
       bites = 0;
