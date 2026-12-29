@@ -7,6 +7,80 @@ export const MIDNIGHT_ISLAND_LINK_AND_COVER = {
   coverImage: `${import.meta.env.BASE_URL}play-covers/midnight-island.jpg`,
 };
 
+export const VOICE_PURIFIER_ASSETS = {
+  coverImage: `${import.meta.env.BASE_URL}play-covers/voice-purifier-v1.jpg`,
+  mediaItems: [
+    {
+      id: 'vp-views',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/voice-purifier/views.png`,
+      alt: '净话器多角度造型视图',
+      caption: '净话器多角度造型视图（透视 / 正视 / 侧视 / 背面滑钮）',
+    },
+    {
+      id: 'vp-variants',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/voice-purifier/variants.png`,
+      alt: '净话器线稿结构与配色方案',
+      caption: '线稿结构与三款低饱和度配色方案',
+    },
+    {
+      id: 'vp-wiring',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/voice-purifier/wiring.jpg`,
+      alt: '净话器二代圆扇版内部走线示意',
+      caption: '二代圆扇版桌面样机内部走线与结构示意',
+    },
+    {
+      id: 'vp-pcb',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/voice-purifier/pcb.jpg`,
+      alt: '净话器驱动板位与三件式打印外壳装配',
+      caption: '驱动板位、可拆接头与三件式 PA12 3D 打印外壳装配',
+    },
+  ],
+};
+
+export const SHATTER_RECONSTRUCT_PATCH = {
+  timeframe: '2026.07 - 2026.12',
+  description:
+    '随机生成的容器，可能是期待、希望的容器，也可能是焦虑、不安的容器。摔碎后会炸开一地彩色小花；新版已迭代支持摄像头隔空手势捏摔与真实烟花音效。',
+  techStack: ['p5.js', 'MediaPipe 手势识别', 'Web Audio'],
+  coverImage: `${import.meta.env.BASE_URL}project-media/shatter-reconstruct/cover.png`,
+  links: [
+    {
+      id: 'po-gesture-v2',
+      label: '新版 · 手势互动版',
+      url: 'https://1569601841-cloud.github.io/po-shuai-gesture/',
+      image: `${import.meta.env.BASE_URL}project-media/shatter-reconstruct/cover.png`,
+    },
+    {
+      id: 'link-1786807098377',
+      label: '初版 · p5.js 网页版',
+      url: 'https://editor.p5js.org/1569601841/full/53K_ht2JE',
+      image: `${import.meta.env.BASE_URL}project-media/shatter-reconstruct/cover.png`,
+    },
+  ],
+  mediaItems: [
+    {
+      id: 'po-shot-1',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/shatter-reconstruct/shot-1.png`,
+      alt: '破罐子Po摔画面 1',
+    },
+    {
+      id: 'po-shot-2',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/shatter-reconstruct/shot-2.png`,
+      alt: '破罐子Po摔画面 2',
+    },
+  ],
+  caseLayout: [
+    { id: 'po-shot-1', half: true },
+    { id: 'po-shot-2', half: true },
+  ],
+};
+
 export const EXPERIMENTS_DATA: ExperimentItem[] = [
   {
     "id": "fangyangde",
@@ -102,56 +176,29 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
   },
   {
     "tags": [
-      "AIGC原型",
-      "SpeculativeDesign",
-      "Streamlit"
+      "思辨设计",
+      "互动装置",
+      "硬件原型"
     ],
     "demoType": "voice_purifier",
-    "description": "监听家庭语音、实时“净化”负面语言的思辨装置。",
+    "description": "面向家庭语言环境的思辨互动装置：实时拾音识别负面情绪语言，通过语义转译与柔和语音播报把情绪污染「净化」为温和表达；已从网页原型推进至 ESP32 二代内胆与 3D 打印圆扇外壳样机。",
     "subtitle": "互动装置",
-    "timeframe": "2025.09 - 2025.12",
-    "mediaItems": [],
+    "timeframe": "2025.09 - 2026.12",
     "heroHighlight": "吸入恶意 释放善意",
     "heroTitle": "一台处理语言污染的机器？",
-    "coverImage": "",
     "emoji": "🌬️",
     "techStack": [
-      "Python",
-      "Streamlit",
-      "Gemini API",
-      "Web Audio"
+      "ESP32 / Arduino",
+      "3D 打印外壳",
+      "语音识别 + TTS",
+      "语义策略引擎"
     ],
     "title": "净话器",
-    "id": "voice-purifier"
+    "id": "voice-purifier",
+    ...VOICE_PURIFIER_ASSETS
   },
   {
-    "techStack": [],
     "heroTitle": "破罐子怎么摔？",
-    "timeframe": "2026.07",
-    "links": [
-      {
-        "id": "link-1786807098377",
-        "label": "点击Po一下",
-        "image": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0424314830.firebasestorage.app/o/projects%2Fshatter-reconstruct%2Flinks%2F1786807210688-HapiGo_2026-08-15_14.19.53.png?alt=media&token=8d329ea7-a6b6-4e75-adc0-8c99ec894839",
-        "url": "https://editor.p5js.org/1569601841/full/53K_ht2JE"
-      }
-    ],
-    "coverImage": "https://firebasestorage.googleapis.com/v0/b/gen-lang-client-0424314830.firebasestorage.app/o/projects%2Fshatter-reconstruct%2F1786803603185-HapiGo_2026-08-15_14.19.53.png?alt=media&token=c013d0fd-e502-4a4b-9554-4cc749bbc2c1",
-    "description": "随机生成的容器，可能是期待、希望的容器，也可能是焦虑、不安的容器。",
-    "mediaItems": [
-      {
-        "url": "https://i.imgs.ovh/2026/08/15/c6f02c4c55c5ee44350d5294febad160.png",
-        "type": "image",
-        "id": "media-1786807058474-yjhssr",
-        "alt": "破罐子Po摔"
-      },
-      {
-        "type": "image",
-        "url": "https://i.imgs.ovh/2026/08/15/8bb2e0dadfd2f3d64f2790cc30b4ec80.png",
-        "id": "media-1786807063902-bljkg2",
-        "alt": "破罐子Po摔"
-      }
-    ],
     "subtitle": "数字艺术",
     "demoType": "vase_shatter",
     "tags": [
@@ -162,7 +209,8 @@ export const EXPERIMENTS_DATA: ExperimentItem[] = [
     "heroHighlight": "Pong的一声摔碎它！",
     "id": "shatter-reconstruct",
     "emoji": "🏺",
-    "title": "破罐子Po摔"
+    "title": "破罐子Po摔",
+    ...SHATTER_RECONSTRUCT_PATCH
   },
   {
     "demoType": "voice_purifier",

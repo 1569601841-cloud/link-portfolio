@@ -1,5 +1,25 @@
 import { ProjectItem } from '../types';
 
+export const ZHUZHU_IP_MEDIA = {
+  coverImage: `${import.meta.env.BASE_URL}project-media/zhuzhu-ip/moodboard.jpg`,
+  mediaItems: [
+    {
+      id: 'zhuzhu-moodboard',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/zhuzhu-ip/moodboard.jpg`,
+      alt: '珠海短期旅居系统视觉方向 Moodboard',
+      caption: '珠海短期旅居系统视觉方向 Moodboard',
+    },
+    {
+      id: 'zhuzhu-naming',
+      type: 'image' as const,
+      url: `${import.meta.env.BASE_URL}project-media/zhuzhu-ip/naming.jpg`,
+      alt: '品牌命名与视觉符号探索',
+      caption: '品牌命名与视觉符号探索',
+    },
+  ],
+};
+
 export const PROJECTS_DATA: ProjectItem[] = [
   {
     "links": [
@@ -321,11 +341,10 @@ export const PROJECTS_DATA: ProjectItem[] = [
       "本地化IP",
       "空间与青年文化"
     ],
-    "mediaItems": [],
     "solution": "以“在珠海驻留的松弛小猪”为原型塑造 IP “zhuzhu（珠珠）”。推出海边散步地图、风筝特饮套件、松弛感文创周边及“海风诊所”社区装置，引发驻留青年深层情感共鸣。",
     "heroTitle": "珠海有什么好玩的？",
     "timeframe": "2025.09 - 2025.12",
-    "coverImage": "",
-    "clientOrOrg": "北京师范大学未来设计学院 (珠海)"
+    "clientOrOrg": "北京师范大学未来设计学院 (珠海)",
+    ...ZHUZHU_IP_MEDIA
   }
 ];

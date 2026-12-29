@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectItem, ExperimentItem, AboutSummary, TimelineItem, SkillGroup, BrainNode, BookItem, MiniEssay, MindQuestion, MindComment, EasterEggItem, IdeaItem } from '../types';
-import { PROJECTS_DATA } from '../data/projectsData';
-import { BRAIN_BUS_DOWNLOAD_URL, EXPERIMENTS_DATA as INITIAL_EXPERIMENTS, MIDNIGHT_ISLAND_LINK_AND_COVER } from '../data/experimentsData';
+import { PROJECTS_DATA, ZHUZHU_IP_MEDIA } from '../data/projectsData';
+import { BRAIN_BUS_DOWNLOAD_URL, EXPERIMENTS_DATA as INITIAL_EXPERIMENTS, MIDNIGHT_ISLAND_LINK_AND_COVER, SHATTER_RECONSTRUCT_PATCH, VOICE_PURIFIER_ASSETS } from '../data/experimentsData';
 import { ABOUT_SUMMARY as INITIAL_ABOUT_SUMMARY, TIMELINE_DATA as INITIAL_TIMELINE, SKILL_GROUPS as INITIAL_SKILLS } from '../data/aboutData';
 import { READING_LIST as INITIAL_READING, MINI_ESSAYS as INITIAL_ESSAYS, FUTURE_TAGS as INITIAL_FUTURE_TAGS } from '../data/mindData';
 import { INITIAL_EASTER_EGGS } from '../data/easterEggData';
@@ -11,6 +11,13 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 
 // The original seed and existing documents both use the old coffee terminology.
 function coffeeCopy(project: ProjectItem): ProjectItem {
+  if (project.id === 'zhuzhu-ip') {
+    return {
+      ...project,
+      coverImage: project.coverImage || ZHUZHU_IP_MEDIA.coverImage,
+      mediaItems: project.mediaItems?.length ? project.mediaItems : ZHUZHU_IP_MEDIA.mediaItems,
+    };
+  }
   if (project.id !== 'sbux-passwords') return project;
   const wording = (text: string) => text
     .replaceAll('口令暗号', '口令')
@@ -267,6 +274,16 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
             }
             if (experiment.id === 'fanchu' && experiment.emoji === '🐑') {
               return { ...experiment, emoji: '🌿' };
+            }
+            if (experiment.id === 'voice-purifier') {
+              return {
+                ...experiment,
+                coverImage: experiment.coverImage || VOICE_PURIFIER_ASSETS.coverImage,
+                mediaItems: experiment.mediaItems?.length ? experiment.mediaItems : VOICE_PURIFIER_ASSETS.mediaItems,
+              };
+            }
+            if (experiment.id === 'shatter-reconstruct') {
+              return { ...experiment, ...SHATTER_RECONSTRUCT_PATCH };
             }
             return experiment;
           });
